@@ -187,7 +187,7 @@ async function newOrg(label, devices = 2) {
   return { token: reg.body.data.token, orgId: reg.body.data.organization._id, email };
 }
 const platformToken = async () => (await api('POST', '/auth/login', { body: SUPER })).body.data.token;
-const PRICE = 27500; // MNT per GPS device per month
+const PRICE = 30000; // MNT per GPS device per month
 const invoice = async (org, months, devices) => {
   const res = await api('POST', '/billing/invoices', { token: org.token, body: { plan: 'gps', months, ...(devices ? { devices } : {}) } });
   assert.equal(res.status, 201, JSON.stringify(res.body));
@@ -212,7 +212,7 @@ test('billing overview: administrators only, with plans, prices and the current 
   const res = await api('GET', '/billing', { token: org.token });
   assert.equal(res.status, 200);
   assert.equal(res.body.data.mode, 'qpay');
-  assert.deepEqual(res.body.data.plans.map((p) => [p.id, p.pricePerDevice]), [['gps', 27500]]);
+  assert.deepEqual(res.body.data.plans.map((p) => [p.id, p.pricePerDevice]), [['gps', 30000]]);
   assert.equal(res.body.data.registeredDevices, 2);
   assert.equal(res.body.data.current.deviceLimit, null);
   assert.deepEqual(res.body.data.months, [1, 3, 6, 12]);
@@ -247,7 +247,7 @@ test('invoice creation: validation, amount, QPay request, sanitized links, token
   const authsBefore = qpay.auths;
   const inv = await invoice(org, 3);
   assert.equal(inv.devices, 2);
-  assert.equal(inv.amount, 2 * 3 * PRICE); // 2 devices x 3 months x 27 500
+  assert.equal(inv.amount, 2 * 3 * PRICE); // 2 devices x 3 months x 30 000
   assert.equal(inv.status, 'pending');
   assert.ok(inv.qrImage.startsWith('iVBOR'));
   assert.equal(inv.shortUrl.startsWith('https://qpay.mn/'), true);
@@ -256,7 +256,7 @@ test('invoice creation: validation, amount, QPay request, sanitized links, token
 
   const sent = mockInvoice(inv.senderInvoiceNo).body;
   assert.equal(sent.invoice_code, 'TEST_INVOICE');
-  assert.equal(sent.amount, 165000);
+  assert.equal(sent.amount, 180000);
   assert.equal(sent.invoice_receiver_code, org.orgId);
   assert.match(sent.callback_url, new RegExp(`^https://fleet\\.example\\.com/api/billing/qpay/callback/${inv._id}/[0-9a-f]{48}$`));
   assert.equal(qpay.authHeaders.at(-1), `Basic ${Buffer.from('merchant:secret').toString('base64')}`);
