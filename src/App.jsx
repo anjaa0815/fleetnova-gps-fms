@@ -74,7 +74,7 @@ function MainApp() {
   if (loading) {
     return (
       <div style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#0a0d14' }}>
-        <Loading message={tr("Initializing CLIXGPS Telematics Engine...")} />
+        <Loading message={tr("Initializing Hutuch GPS Telematics Engine...")} />
       </div>
     );
   }
@@ -142,7 +142,7 @@ function MainApp() {
     <DashboardLayout
       currentTab={currentTab}
       onSelectTab={navigateTo}
-      currentTitle={titles[currentTab] || 'CLIXGPS'}
+      currentTitle={titles[currentTab] || 'Хөтөч GPS'}
     >
       {/* the platform owner has no fleet data: the first render, before the organizations tab is chosen, asks for none */}
       {currentTab === 'dashboard' && role !== 'super_admin' && <Dashboard onNavigate={navigateTo} />}

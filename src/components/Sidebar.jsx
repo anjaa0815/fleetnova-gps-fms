@@ -23,7 +23,7 @@ import {
   X
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
-import ClixLogo from './ClixLogo.jsx';
+import HutuchLogo from './HutuchLogo.jsx';
 import { useT } from '../i18n/LanguageContext.jsx';
 
 export default function Sidebar({ currentTab, onSelectTab, isMobileOpen, onCloseMobile }) {
@@ -81,7 +81,7 @@ export default function Sidebar({ currentTab, onSelectTab, isMobileOpen, onClose
       <aside className={`sidebar ${isMobileOpen ? 'open' : ''}`}>
         {/* Brand Header */}
         <div className="sidebar-header">
-          <ClixLogo width={140} padding={5} />
+          <HutuchLogo width={170} />
           {onCloseMobile && (
             <button
               onClick={onCloseMobile}
@@ -99,7 +99,7 @@ export default function Sidebar({ currentTab, onSelectTab, isMobileOpen, onClose
           )}
         </div>
 
-        {/* The customer organization keeps its own name and logo under the CLIX logo */}
+        {/* The customer organization keeps its own name and logo under the Хөтөч GPS logo */}
         {organization && (
           <div className="sidebar-org">
             <div className="brand-icon-box" style={{ width: 28, height: 28, flexShrink: 0 }}>

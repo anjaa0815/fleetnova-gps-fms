@@ -67,7 +67,7 @@ export async function createInvoice({ org, user, plan, months, devices, baseUrl 
   if (pendingCount >= 10) throw new ServiceError('Too many unpaid payment requests. Please cancel some first.', 429);
 
   const senderInvoiceNo = `FN-${Date.now().toString(36).toUpperCase()}-${random(3).toUpperCase()}`;
-  const description = translate(user.language === 'en' ? 'en' : 'mn', 'CLIXGPS {n} GPS devices, {months} month(s)', { n: count, months });
+  const description = translate(user.language === 'en' ? 'en' : 'mn', 'Hutuch GPS {n} GPS devices, {months} month(s)', { n: count, months });
   const invoice = await DataEngine.create('invoices', {
     orgName: org.name,
     createdBy: user._id,
@@ -164,7 +164,7 @@ async function sendReceipt(invoice) {
   const until = org?.planExpiresAt ? new Date(org.planExpiresAt).toLocaleDateString('en-CA', { timeZone: process.env.ALERT_TIME_ZONE || 'Asia/Ulaanbaatar' }) : '';
   await getProvider('email').send({
     to,
-    subject: t('[CLIXGPS] Payment received'),
+    subject: t('[Hutuch GPS] Payment received'),
     text: [
       invoice.plan === 'gps'
         ? t('We received your payment of {amount} MNT for {n} GPS devices ({months} month(s)).', { amount: invoice.amount.toLocaleString('en-US'), n: invoice.devices, months: invoice.months })

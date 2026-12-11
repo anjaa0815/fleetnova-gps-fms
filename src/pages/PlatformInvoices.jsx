@@ -37,7 +37,7 @@ export default function PlatformInvoices() {
 
   const exportCsv = () => {
     downloadCsv(
-      `CLIXGPS_INVOICES_${new Date().toISOString().slice(0, 10)}.csv`,
+      `HUTUCH_GPS_INVOICES_${new Date().toISOString().slice(0, 10)}.csv`,
       [tr('Created'), tr('Organization'), tr('Plan'), tr('Months'), tr('Amount (₮)'), tr('Status'), tr('Paid'), tr('Invoice no.'), tr('Method')],
       rows.map((i) => [iso(i.createdAt), i.organization, tr(i.plan), i.months, i.amount, tr(i.status), iso(i.paidAt), i.senderInvoiceNo, i.provider === 'qpay' ? 'QPay' : tr('Simulated')])
     );

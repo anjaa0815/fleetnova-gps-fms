@@ -1,4 +1,4 @@
-# CLIXGPS-ийг серверт байрлуулах: алхам алхмаар заавар
+# Хөтөч GPS-ийг серверт байрлуулах: алхам алхмаар заавар
 
 Энэ заавар **сервер огт үзээгүй хүнд** зориулагдсан. Дээрээс нь дарааллаар нь хийвэл 1–2 цагт систем интернэтэд гарна. Тайлбар, тохиргооны дэлгэрэнгүйг `docs/GUIDE.mn.md`-ийн 4, 8, 9-р бүлгээс харна.
 
@@ -148,7 +148,7 @@ docker compose -f docker-compose.prod.yml logs --tail=50 app
 curl https://fleet.clixgps.mn/api/health
 ```
 
-- Логт `CLIXGPS SERVER RUNNING` болон `MongoDB Connected Successfully` харагдана.
+- Логт `Хөтөч GPS SERVER RUNNING` болон `MongoDB Connected Successfully` харагдана.
 - `curl` нь `"status":"operational"` бүхий JSON буцаана.
 - Хөтчөөс `https://fleet.clixgps.mn` нээгдэж, 🔒 тэмдэгтэй байна.
 
