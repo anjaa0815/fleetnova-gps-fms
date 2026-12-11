@@ -94,7 +94,7 @@ export const getVehicleById = async (req, res, next) => {
         warnings.push({ type: 'danger', message: 'Insurance has expired! Immediate renewal required.' });
       } else if (insDate <= thirtyDaysFromNow) {
         const daysLeft = Math.ceil((insDate - now) / (1000 * 60 * 60 * 24));
-        warnings.push({ type: 'warning', message: `Insurance expires in ${daysLeft} days.` });
+        warnings.push({ type: 'warning', message: 'Insurance expires in {n} days.', params: { n: daysLeft } });
       }
     }
 
@@ -104,7 +104,7 @@ export const getVehicleById = async (req, res, next) => {
         warnings.push({ type: 'danger', message: 'Registration certificate has expired!' });
       } else if (regDate <= thirtyDaysFromNow) {
         const daysLeft = Math.ceil((regDate - now) / (1000 * 60 * 60 * 24));
-        warnings.push({ type: 'warning', message: `Registration expires in ${daysLeft} days.` });
+        warnings.push({ type: 'warning', message: 'Registration expires in {n} days.', params: { n: daysLeft } });
       }
     }
 

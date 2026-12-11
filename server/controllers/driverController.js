@@ -86,7 +86,7 @@ export const getDriverById = async (req, res, next) => {
         warnings.push({ type: 'danger', message: 'Driver commercial license has EXPIRED!' });
       } else if (expDate <= thirtyDays) {
         const daysLeft = Math.ceil((expDate - now) / (1000 * 60 * 60 * 24));
-        warnings.push({ type: 'warning', message: `License expires in ${daysLeft} days.` });
+        warnings.push({ type: 'warning', message: 'License expires in {n} days.', params: { n: daysLeft } });
       }
     }
 
