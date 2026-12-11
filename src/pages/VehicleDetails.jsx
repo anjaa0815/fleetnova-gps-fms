@@ -120,7 +120,7 @@ export default function VehicleDetails({ vehicleId, onBack }) {
               }}
             >
               <AlertTriangle size={18} />
-              <span>{w.message}</span>
+              <span>{tr(w.message, w.params)}</span>
             </div>
           ))}
         </div>

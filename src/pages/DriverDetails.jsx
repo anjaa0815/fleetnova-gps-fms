@@ -106,7 +106,7 @@ export default function DriverDetails({ driverId, onBack }) {
               }}
             >
               <AlertTriangle size={18} />
-              <span>{w.message}</span>
+              <span>{tr(w.message, w.params)}</span>
             </div>
           ))}
         </div>

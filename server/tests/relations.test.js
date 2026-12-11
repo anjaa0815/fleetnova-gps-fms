@@ -223,3 +223,18 @@ test('a trip keeps the places picked on the map, and refuses nonsense coordinate
   assert.deepEqual({ ...after.destinationPoint }, { lat: 50, lng: 106 });
   assert.equal(after.sourcePoint ?? null, null);
 });
+
+test('expiry warnings are translatable: a template with its numbers, not a finished English sentence', async () => {
+  const soon = new Date(Date.now() + 10 * 86400000 + 3600000).toISOString().slice(0, 10);
+  const past = new Date(Date.now() - 5 * 86400000).toISOString().slice(0, 10);
+  // the trial plan allows 10 vehicles and earlier tests used them: take one that exists
+  const v = (await api('GET', '/vehicles?limit=1')).body.data[0];
+  const put = await api('PUT', `/vehicles/${v._id}`, { insuranceExpiry: soon, registrationExpiry: past });
+  assert.equal(put.status, 200, JSON.stringify(put.body));
+  const got = (await api('GET', `/vehicles/${v._id}`)).body.data;
+  const byMessage = Object.fromEntries(got.warnings.map((w) => [w.message, w]));
+  assert.ok(byMessage['Insurance expires in {n} days.'], JSON.stringify(got.warnings));
+  assert.ok([10, 11].includes(byMessage['Insurance expires in {n} days.'].params.n));
+  assert.equal(byMessage['Insurance expires in {n} days.'].type, 'warning');
+  assert.equal(byMessage['Registration certificate has expired!'].type, 'danger');
+});

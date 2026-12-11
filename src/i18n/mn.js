@@ -1291,5 +1291,8 @@ export default {
   "👋 Hello! I am **FleetAI**, your intelligent CLIXGPS fleet operations co-pilot. I analyze real-time database records for all vehicles, drivers, trips, fuel metrics, and scheduled maintenance. How can I help optimize your fleet operations today?": "👋 Сайн байна уу! Би **FleetAI**, таны CLIXGPS паркийн үйл ажиллагааны ухаалаг хамтрагч. Би бүх тээврийн хэрэгсэл, жолооч, рейс, шатахууны үзүүлэлт, товлосон засварын бодит цагийн өгөгдлийг шинжилдэг. Өнөөдөр паркийн үйл ажиллагааг сайжруулахад би танд хэрхэн туслах вэ?",
   "👑 Admin": "👑 Админ",
   "💼 Manager": "💼 Менежер",
-  "🚚 Driver": "🚚 Жолооч"
+  "🚚 Driver": "🚚 Жолооч",
+  "Insurance expires in {n} days.": "Даатгалын хугацаа {n} хоногийн дараа дуусна.",
+  "Registration expires in {n} days.": "Улсын бүртгэлийн хугацаа {n} хоногийн дараа дуусна.",
+  "License expires in {n} days.": "Үнэмлэхийн хугацаа {n} хоногийн дараа дуусна."
 };
