@@ -1,4 +1,4 @@
-# Hutuch GPS (Хөтөч GPS) — Smart Fleet Management System
+# Hutuch GPS ERP (Хөтөч GPS ERP систем) — Smart Fleet Management System
 
 **Hutuch GPS** is an enterprise-grade, centralized commercial fleet management web application built on the **MERN** stack (MongoDB, Express.js, React.js, Node.js) with intelligent AI operations telemetry powered by **Google Gemini API**.
 
