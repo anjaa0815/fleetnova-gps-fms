@@ -885,7 +885,7 @@ export default {
   "SERVICE TICKETS": "ҮЙЛЧИЛГЭЭНИЙ ТАСАЛБАР",
   "SIM Number": "SIM дугаар",
   "SMART FLEET MANAGEMENT": "УХААЛАГ ПАРКИЙН УДИРДЛАГА",
-  "SMART FLEET MANAGEMENT SYSTEM": "УХААЛАГ ПАРКИЙН УДИРДЛАГЫН СИСТЕМ",
+  "SMART FLEET MANAGEMENT SYSTEM": "GPS ХЯНАЛТ БА ПАРК УДИРДЛАГЫН ERP СИСТЕМ",
   "SMS alerts": "SMS сануулга",
   "STANDBY POOL": "НӨӨЦИЙН ЖАГСААЛТ",
   "STATUS ALLOCATION BREAKDOWN": "ТӨЛВИЙН ХУВААРИЛАЛТ",
