@@ -5,7 +5,7 @@ export const PLANS = {
   pro: { label: 'Pro', maxVehicles: 500, maxUsers: 200, maxDevices: 500, maxEmailsPerDay: 2000, maxSmsPerDay: 500, positionRetentionDays: 365, monthlyPriceMnt: 199000 },
   // Sold per GPS device: the number of devices an organization may register is what it paid for (org.deviceLimit),
   // see limitsFor. monthlyPriceMnt is the price of ONE device for one month.
-  gps: { label: 'Per GPS', maxVehicles: -1, maxUsers: 200, maxDevices: 0, maxEmailsPerDay: 2000, maxSmsPerDay: 500, positionRetentionDays: 365, monthlyPriceMnt: 27500 },
+  gps: { label: 'Per GPS', maxVehicles: -1, maxUsers: 200, maxDevices: 0, maxEmailsPerDay: 2000, maxSmsPerDay: 500, positionRetentionDays: 365, monthlyPriceMnt: 30000 },
   enterprise: { label: 'Enterprise', maxVehicles: -1, maxUsers: -1, maxDevices: -1, maxEmailsPerDay: -1, maxSmsPerDay: -1, positionRetentionDays: 730, monthlyPriceMnt: null }
 };
 
@@ -33,7 +33,7 @@ export function positionRetentionDays(planId, env = process.env) {
 
 // ---- Billing ------------------------------------------------------------------------------------
 // Plans a customer can pay for online. Enterprise is agreed with the platform owner; trial is free.
-// Online payment is per GPS device: PLAN_PRICE_GPS (MNT per device per month, default 27 500) overrides the price.
+// Online payment is per GPS device: PLAN_PRICE_GPS (MNT per device per month, default 30 000) overrides the price.
 export const BILLABLE_PLANS = ['gps'];
 // Plans that run for a paid period (basic and pro are no longer sold online but may still be assigned by the platform owner)
 export const PAID_PLANS = ['basic', 'pro', 'gps'];
