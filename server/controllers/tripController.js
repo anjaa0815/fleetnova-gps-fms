@@ -1,6 +1,8 @@
 import { DataEngine } from '../models/dataEngine.js';
 import { sameId } from '../utils/ids.js';
 import { findMissingRef } from '../utils/refs.js';
+import { beginTrip, finishTrip } from '../services/tripLifecycle.js';
+import { invalidateOpenTrips } from '../gps/tripTracking.js';
 
 // @desc Get all trips with filtering, search, pagination
 // @route GET /api/trips
@@ -113,6 +115,9 @@ export const createTrip = async (req, res, next) => {
       distance,
       purpose = 'Cargo Delivery',
       cargoType = '',
+      sourceGeofence = null,
+      destinationGeofence = null,
+      autoTrack = true,
       tripExpense = 0,
       notes = ''
     } = req.body;
@@ -129,6 +134,12 @@ export const createTrip = async (req, res, next) => {
         message: 'Vehicle, driver, source, destination, start date, expected end date and distance are required'
       });
     }
+
+    const missingFence = await findMissingRef([
+      ['geofences', sourceGeofence, 'Source geofence'],
+      ['geofences', destinationGeofence, 'Destination geofence']
+    ]);
+    if (missingFence) return res.status(404).json({ success: false, message: `${missingFence} not found` });
 
     // Verify Vehicle Business Rules
     const vehicle = await DataEngine.findById('vehicles', vehicleId);
@@ -193,6 +204,13 @@ export const createTrip = async (req, res, next) => {
       destination: destination.trim(),
       sourcePoint: from.value,
       destinationPoint: to.value,
+      sourceGeofence: sourceGeofence || null,
+      destinationGeofence: destinationGeofence || null,
+      autoTrack: autoTrack !== false,
+      sourceSeen: false,
+      autoStarted: false,
+      autoCompleted: false,
+      actualStartDate: null,
       startDate: new Date(startDate),
       expectedEndDate: new Date(expectedEndDate),
       distance: Number(distance) || 0,
@@ -203,6 +221,8 @@ export const createTrip = async (req, res, next) => {
       status: 'Scheduled',
       notes
     });
+
+    invalidateOpenTrips(vehicle._id);
 
     // Create Notification
     await DataEngine.create('notifications', {
@@ -239,30 +259,8 @@ export const startTrip = async (req, res, next) => {
       });
     }
 
-    const updatedTrip = await DataEngine.findByIdAndUpdate('trips', req.params.id, {
-      status: 'In Progress'
-    });
-
-    // Transition Vehicle to On Trip
-    const vehicleId = trip.vehicle?._id || trip.vehicle;
-    if (vehicleId) {
-      await DataEngine.findByIdAndUpdate('vehicles', vehicleId, { status: 'On Trip' });
-    }
-
-    // Transition Driver to On Trip
-    const driverId = trip.driver?._id || trip.driver;
-    if (driverId) {
-      await DataEngine.findByIdAndUpdate('drivers', driverId, { status: 'On Trip' });
-    }
-
-    // Create Notification
-    await DataEngine.create('notifications', {
-      type: 'trip_started',
-      title: 'Trip Commenced',
-      message: `Trip ${trip.tripId} has departed for ${trip.destination}`,
-      relatedEntity: 'Trip',
-      relatedEntityId: trip._id
-    });
+    const updatedTrip = await beginTrip(trip);
+    invalidateOpenTrips(trip.vehicle?._id || trip.vehicle);
 
     return res.status(200).json({
       success: true,
@@ -285,38 +283,8 @@ export const completeTrip = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Trip not found' });
     }
 
-    const updatedTrip = await DataEngine.findByIdAndUpdate('trips', req.params.id, {
-      status: 'Completed',
-      actualEndDate: new Date(actualEndDate),
-      fuelUsed: Number(fuelUsed) || trip.fuelUsed || 0,
-      tripExpense: Number(tripExpense) || trip.tripExpense || 0
-    });
-
-    // Return Vehicle to Available & update mileage
-    const vehicleId = trip.vehicle?._id || trip.vehicle;
-    if (vehicleId) {
-      const v = await DataEngine.findById('vehicles', vehicleId);
-      const newMileage = (v?.currentMileage || 0) + (trip.distance || 0);
-      await DataEngine.findByIdAndUpdate('vehicles', vehicleId, {
-        status: 'Available',
-        currentMileage: newMileage
-      });
-    }
-
-    // Return Driver to Available
-    const driverId = trip.driver?._id || trip.driver;
-    if (driverId) {
-      await DataEngine.findByIdAndUpdate('drivers', driverId, { status: 'Available' });
-    }
-
-    // Create Notification
-    await DataEngine.create('notifications', {
-      type: 'trip_completed',
-      title: 'Trip Completed',
-      message: `Trip ${trip.tripId} arrived successfully at ${trip.destination} (${trip.distance} km).`,
-      relatedEntity: 'Trip',
-      relatedEntityId: trip._id
-    });
+    const updatedTrip = await finishTrip(trip, { actualEndDate, fuelUsed, tripExpense });
+    invalidateOpenTrips(trip.vehicle?._id || trip.vehicle);
 
     return res.status(200).json({
       success: true,
@@ -340,6 +308,7 @@ export const cancelTrip = async (req, res, next) => {
     const updatedTrip = await DataEngine.findByIdAndUpdate('trips', req.params.id, {
       status: 'Cancelled'
     });
+    invalidateOpenTrips(trip.vehicle?._id || trip.vehicle);
 
     // Free vehicle and driver
     const vehicleId = trip.vehicle?._id || trip.vehicle;
@@ -374,6 +343,17 @@ export const updateTrip = async (req, res, next) => {
     if (missing) return res.status(404).json({ success: false, message: `${missing} not found` });
 
     const body = { ...req.body };
+    for (const field of ['sourceGeofence', 'destinationGeofence']) {
+      if (body[field] === undefined) continue;
+      body[field] = body[field] || null;
+      // eslint-disable-next-line no-await-in-loop
+      if (body[field] && !(await DataEngine.findById('geofences', body[field]))) {
+        return res.status(404).json({ success: false, message: `${field === 'sourceGeofence' ? 'Source' : 'Destination'} geofence not found` });
+      }
+    }
+    if (body.autoTrack !== undefined) body.autoTrack = body.autoTrack !== false;
+    // the tracking state belongs to the system: people cannot set it
+    for (const internal of ['sourceSeen', 'autoStarted', 'autoCompleted', 'actualStartDate']) delete body[internal];
     if (body.cargoType !== undefined) {
       if (typeof body.cargoType !== 'string' || body.cargoType.trim().length > 60) {
         return res.status(400).json({ success: false, message: 'Cargo type must be text of at most 60 characters' });
@@ -390,6 +370,7 @@ export const updateTrip = async (req, res, next) => {
     if (!updated) {
       return res.status(404).json({ success: false, message: 'Trip not found' });
     }
+    invalidateOpenTrips(updated.vehicle?._id || updated.vehicle);
     return res.status(200).json({ success: true, data: updated });
   } catch (error) {
     next(error);
@@ -413,6 +394,7 @@ export const deleteTrip = async (req, res, next) => {
     }
 
     await DataEngine.findByIdAndDelete('trips', req.params.id);
+    invalidateOpenTrips(trip.vehicle?._id || trip.vehicle);
     return res.status(200).json({ success: true, message: 'Trip deleted successfully' });
   } catch (error) {
     next(error);

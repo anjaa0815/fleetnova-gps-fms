@@ -4,6 +4,7 @@ import { createGroupCommit } from './groupCommit.js';
 import { getLocalStore, isDBConnected } from '../config/db.js';
 import { IO } from './protocols/teltonika.js';
 import { evaluateAlerts } from './alerts.js';
+import { trackTrips } from './tripTracking.js';
 import { getCachedOrganization } from './lookupCache.js';
 
 const MAX_PAST_MS = 365 * 24 * 60 * 60 * 1000; // buffered offline records can be old
@@ -155,6 +156,16 @@ export async function ingestRecords(device, records) {
         update.alertState = await evaluateAlerts({ device: fresh, org, records: accepted, previousTimestamp: previous });
       } catch (error) {
         console.error(`[GPS] Alert evaluation failed: ${error.message}`);
+      }
+    }
+
+    // Trips start / complete by themselves when the vehicle leaves the source / reaches the destination
+    if (accepted.length) {
+      try {
+        const org = await getCachedOrganization(fresh.orgId);
+        await trackTrips({ device: fresh, org, records: accepted, previousTimestamp: previous });
+      } catch (error) {
+        console.error(`[GPS] Trip tracking failed: ${error.message}`);
       }
     }
 

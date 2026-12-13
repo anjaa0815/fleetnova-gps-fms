@@ -23,6 +23,11 @@ const organizationSchema = new mongoose.Schema(
       speedLimitKmh: { type: Number, default: 0, min: 0, max: 300 },
       // litres per hour an idling engine burns (0 = use the default); prices the idling in the GPS report
       idleFuelLph: { type: Number, default: 0, min: 0, max: 50 },
+      // Trips start when the vehicle leaves the source and complete when it arrives at the destination
+      autoTrip: {
+        enabled: { type: Boolean, default: false },
+        radiusM: { type: Number, default: 300, min: 50, max: 5000 } // used around a map point that has no geofence
+      },
       // Scheduled GPS report by email (see server/reports/autoReport.js)
       report: {
         enabled: { type: Boolean, default: false },

@@ -250,6 +250,12 @@ moment, else to the vehicle's assigned driver. The scheduled report (`server/rep
 `settings.report`) emails the previous day / week at `REPORT_SEND_HOUR` (default 08:00 local) to the listed
 addresses or to all administrators and fleet managers; "Send a test report" sends one on demand.
 
+Automatic trips (`server/gps/tripTracking.js`, `server/gps/tripAreas.js`, `server/services/tripLifecycle.js`; opt-in via
+`settings.autoTrip`, default off): after each GPS batch a Scheduled trip starts once its vehicle was seen at the
+departure place and then 2 consecutive reports are outside it, and an In Progress trip completes after 2 consecutive
+reports inside the destination. A place is the trip's geofence (`sourceGeofence` / `destinationGeofence`), else a
+circle (`settings.autoTrip.radiusM`, default 300 m) around the trip's map point. Trips can opt out with `autoTrack: false`.
+
 GT06 trackers use CRC-ITU framed packets; the parser tolerates fragmented / batched frames, noise, corrupted frames
 (ignored, the tracker re-sends) and unknown message types. GT06 has no "login rejected" reply, so an unknown or
 unregistered tracker is simply disconnected. The ignition state comes from heartbeats and the 0x22 ACC byte.

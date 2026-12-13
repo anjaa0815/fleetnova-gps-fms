@@ -8,6 +8,7 @@ import { currentReportKey, periodFor } from '../reports/reportPeriod.js';
 import {
   DELIVERY_TYPES,
   MAX_REPORT_RECIPIENTS,
+  autoTripSettings,
   REPORT_FREQUENCIES,
   ServiceError,
   checkDeviceLimit,
@@ -109,6 +110,20 @@ export const updateMyOrganization = async (req, res, next) => {
         return res.status(400).json({ success: false, message: 'Idle fuel use must be between 0 and 50 litres per hour' });
       }
       update.settings = { ...(req.org.settings || {}), ...(update.settings || {}), idleFuelLph: lph };
+    }
+
+    if (settings !== undefined && settings.autoTrip !== undefined) {
+      const a = settings.autoTrip || {};
+      const current = autoTripSettings(req.org);
+      const radius = a.radiusM !== undefined ? Number(a.radiusM) : current.radiusM;
+      if (!Number.isInteger(radius) || radius < 50 || radius > 5000) {
+        return res.status(400).json({ success: false, message: 'Arrival radius must be a whole number between 50 and 5000 metres' });
+      }
+      update.settings = {
+        ...(req.org.settings || {}),
+        ...(update.settings || {}),
+        autoTrip: { enabled: a.enabled !== undefined ? Boolean(a.enabled) : current.enabled, radiusM: radius }
+      };
     }
 
     if (settings !== undefined && settings.report !== undefined) {

@@ -18,6 +18,12 @@ export const ORG_ROLES = ['admin', 'fleet_manager', 'driver'];
 
 export const DELIVERY_TYPES = ['speeding', 'geofence_enter', 'geofence_exit'];
 
+export const DEFAULT_TRIP_RADIUS_M = 300;
+export const autoTripSettings = (org) => ({
+  enabled: Boolean(org?.settings?.autoTrip?.enabled),
+  radiusM: Number(org?.settings?.autoTrip?.radiusM) || DEFAULT_TRIP_RADIUS_M
+});
+
 export const REPORT_FREQUENCIES = ['daily', 'weekly'];
 export const MAX_REPORT_RECIPIENTS = 10;
 
@@ -52,7 +58,8 @@ export const serializeOrg = (org) =>
       speedLimitKmh: org.settings?.speedLimitKmh || 0,
       idleFuelLph: org.settings?.idleFuelLph || 0,
       delivery: deliverySettings(org),
-      report: reportSettings(org)
+      report: reportSettings(org),
+      autoTrip: autoTripSettings(org)
     },
     branding: {
       logoUrl: org.branding?.logoUrl || '',
