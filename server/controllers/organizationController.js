@@ -3,17 +3,24 @@ import { invalidateGeofences } from '../gps/geofenceCache.js';
 import { runWithTenant } from '../middleware/tenantContext.js';
 import { DataEngine } from '../models/dataEngine.js';
 import { PLAN_IDS, ORG_STATUSES } from '../config/plans.js';
+import { sendReport } from '../reports/autoReport.js';
+import { currentReportKey, periodFor } from '../reports/reportPeriod.js';
 import {
   DELIVERY_TYPES,
+  MAX_REPORT_RECIPIENTS,
+  REPORT_FREQUENCIES,
   ServiceError,
   checkDeviceLimit,
   createOrganizationWithAdmin,
   planLimits,
+  reportSettings,
   serializeOrg,
   serializeUser
 } from '../services/organizationService.js';
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const recentReportTests = new Map(); // organization id -> time of the last test report
 
 async function usageFor(orgId) {
   const [users, vehicles, drivers] = await Promise.all([
@@ -94,6 +101,45 @@ export const updateMyOrganization = async (req, res, next) => {
         return res.status(400).json({ success: false, message: 'Speed limit must be a whole number between 0 and 300 km/h' });
       }
       update.settings = { ...(req.org.settings || {}), ...(update.settings || {}), speedLimitKmh: limit };
+    }
+
+    if (settings !== undefined && settings.idleFuelLph !== undefined) {
+      const lph = Number(settings.idleFuelLph);
+      if (!Number.isFinite(lph) || lph < 0 || lph > 50) {
+        return res.status(400).json({ success: false, message: 'Idle fuel use must be between 0 and 50 litres per hour' });
+      }
+      update.settings = { ...(req.org.settings || {}), ...(update.settings || {}), idleFuelLph: lph };
+    }
+
+    if (settings !== undefined && settings.report !== undefined) {
+      const r = settings.report || {};
+      const current = reportSettings(req.org);
+      if (r.frequency !== undefined && !REPORT_FREQUENCIES.includes(r.frequency)) {
+        return res.status(400).json({ success: false, message: 'Report frequency must be daily or weekly' });
+      }
+      let recipients = current.recipients;
+      if (r.recipients !== undefined) {
+        const list = Array.isArray(r.recipients) ? r.recipients : String(r.recipients).split(/[,;\s]+/);
+        recipients = [...new Set(list.map((e) => String(e).trim().toLowerCase()).filter(Boolean))];
+        if (recipients.length > MAX_REPORT_RECIPIENTS || !recipients.every((e) => e.length <= 200 && EMAIL_RE.test(e))) {
+          return res.status(400).json({ success: false, message: `Report recipients must be up to ${MAX_REPORT_RECIPIENTS} valid email addresses` });
+        }
+      }
+      const enabled = r.enabled !== undefined ? Boolean(r.enabled) : current.enabled;
+      const frequency = r.frequency !== undefined ? r.frequency : current.frequency;
+      // switching it on (or changing the rhythm) starts with the next period: the report of the period that is
+      // already over is not sent at once - "Send a test report" does that on demand
+      const restart = (enabled && !current.enabled) || frequency !== current.frequency;
+      update.settings = {
+        ...(req.org.settings || {}),
+        ...(update.settings || {}),
+        report: {
+          enabled,
+          frequency,
+          recipients,
+          lastSentKey: restart ? currentReportKey(frequency) : req.org.settings?.report?.lastSentKey || ''
+        }
+      };
     }
 
     if (branding !== undefined) {
@@ -293,6 +339,35 @@ export const deleteOrganization = async (req, res, next) => {
     });
     console.log(`[Platform] ${req.user.email} deleted the organization "${org.name}": ${JSON.stringify(removed)}`);
     return res.status(200).json({ success: true, message: 'Organization deleted', data: { removed } });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+// @desc Send the latest finished period's GPS report to the signed-in administrator now (to see what it looks like)
+// @route POST /api/organization/report/test (organization admin)
+export const sendTestReport = async (req, res, next) => {
+  try {
+    if (!req.org) {
+      return res.status(403).json({ success: false, message: 'Platform accounts do not belong to an organization' });
+    }
+    const key = String(req.org._id);
+    if (Date.now() - (recentReportTests.get(key) || 0) < 15 * 1000) {
+      return res.status(429).json({ success: false, message: 'Please wait a few seconds before sending another test' });
+    }
+    recentReportTests.set(key, Date.now());
+
+    const frequency = reportSettings(req.org).frequency;
+    const queued = await sendReport({
+      org: req.org,
+      frequency,
+      period: periodFor(frequency),
+      to: { email: req.user.email, userId: req.user._id }
+    });
+    if (queued === 0) {
+      return res.status(429).json({ success: false, message: 'Daily limit of your plan reached' });
+    }
+    return res.status(200).json({ success: true, message: 'The test report is on its way to your email address' });
   } catch (error) {
     return next(error);
   }

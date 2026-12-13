@@ -21,6 +21,15 @@ const organizationSchema = new mongoose.Schema(
     settings: {
       // 0 = speed alerts off
       speedLimitKmh: { type: Number, default: 0, min: 0, max: 300 },
+      // litres per hour an idling engine burns (0 = use the default); prices the idling in the GPS report
+      idleFuelLph: { type: Number, default: 0, min: 0, max: 50 },
+      // Scheduled GPS report by email (see server/reports/autoReport.js)
+      report: {
+        enabled: { type: Boolean, default: false },
+        frequency: { type: String, enum: ['daily', 'weekly'], default: 'weekly' },
+        recipients: { type: [String], default: [] }, // empty = every active administrator
+        lastSentKey: { type: String, default: '' } // the period already sent (no double sends)
+      },
       // External delivery (email / SMS) of alerts
       delivery: {
         email: { type: Boolean, default: false },

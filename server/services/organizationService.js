@@ -18,6 +18,15 @@ export const ORG_ROLES = ['admin', 'fleet_manager', 'driver'];
 
 export const DELIVERY_TYPES = ['speeding', 'geofence_enter', 'geofence_exit'];
 
+export const REPORT_FREQUENCIES = ['daily', 'weekly'];
+export const MAX_REPORT_RECIPIENTS = 10;
+
+export const reportSettings = (org) => ({
+  enabled: Boolean(org?.settings?.report?.enabled),
+  frequency: org?.settings?.report?.frequency === 'daily' ? 'daily' : 'weekly',
+  recipients: [...(org?.settings?.report?.recipients || [])]
+});
+
 export const deliverySettings = (org) => ({
   email: Boolean(org?.settings?.delivery?.email),
   sms: Boolean(org?.settings?.delivery?.sms),
@@ -41,7 +50,9 @@ export const serializeOrg = (org) =>
     address: org.address || '',
     settings: {
       speedLimitKmh: org.settings?.speedLimitKmh || 0,
-      delivery: deliverySettings(org)
+      idleFuelLph: org.settings?.idleFuelLph || 0,
+      delivery: deliverySettings(org),
+      report: reportSettings(org)
     },
     branding: {
       logoUrl: org.branding?.logoUrl || '',
