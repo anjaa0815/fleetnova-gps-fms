@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { MapContainer, TileLayer, Polyline, CircleMarker, Tooltip } from 'react-leaflet';
+import { MapContainer, Polyline, CircleMarker, Tooltip } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
+import BaseLayers from './BaseLayers.jsx';
 import Modal from './Modal.jsx';
 import Loading from './Loading.jsx';
 import FitBounds from './FitBounds.jsx';
@@ -88,10 +89,7 @@ export default function TrackHistoryModal({ device, onClose }) {
           ) : (
             <div style={{ height: '440px', borderRadius: 'var(--radius-md)', overflow: 'hidden' }}>
               <MapContainer center={path[0]} zoom={12} style={{ height: '100%', width: '100%' }} scrollWheelZoom={true}>
-                <TileLayer
-                  attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                  url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                />
+                <BaseLayers />
                 <FitBounds points={path} fitKey={`${device._id}-${range}-${path.length}`} />
                 <Polyline positions={path} pathOptions={{ color: '#2563eb', weight: 4 }} />
                 <CircleMarker center={path[0]} radius={8} pathOptions={{ color: '#fff', fillColor: '#10b981', fillOpacity: 1 }}>

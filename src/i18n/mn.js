@@ -1375,5 +1375,12 @@ export default {
   "Radius around a map point, metres (50 - 5000)": "Газрын зураг дээрх цэгийн радиус, метр (50 - 5000)",
   "Arrival radius must be a whole number between 50 and 5000 metres": "Радиус нь 50-5000 метрийн бүхэл тоо байх ёстой",
   "Source geofence not found": "Явах геозон олдсонгүй",
-  "Destination geofence not found": "Очих геозон олдсонгүй"
+  "Destination geofence not found": "Очих геозон олдсонгүй",
+  "Street map": "Энгийн газрын зураг",
+  "Satellite": "Хиймэл дагуул",
+  "Terrain": "Газрын гадаргуу",
+  "Light": "Цайвар",
+  "Dark": "Бараан",
+  "Full screen": "Дэлгэц дүүрэн",
+  "Exit full screen (Esc)": "Дэлгэцээс гарах (Esc)"
 };

@@ -1,5 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { MapContainer, TileLayer, Marker, Popup, Circle, Polygon } from 'react-leaflet';
+import { createPortal } from 'react-dom';
+import { MapContainer, Marker, Popup, Circle, Polygon } from 'react-leaflet';
+import { Maximize2, Minimize2 } from 'lucide-react';
+import BaseLayers, { ResizeOn } from './BaseLayers.jsx';
 import 'leaflet/dist/leaflet.css';
 import { useT } from '../i18n/LanguageContext.jsx';
 import L from 'leaflet';
@@ -37,6 +40,7 @@ export default function LiveMap({ vehicles = [] }) {
   const [live, setLive] = useState([]);
   const [geofences, setGeofences] = useState([]);
   const [fitKey, setFitKey] = useState(0);
+  const [full, setFull] = useState(false); // full screen map
 
   useEffect(() => {
     if (!canTrack) return undefined;
@@ -64,6 +68,13 @@ export default function LiveMap({ vehicles = [] }) {
     };
   }, [canTrack]);
 
+  useEffect(() => {
+    if (!full) return undefined;
+    const onKey = (e) => e.key === 'Escape' && setFull(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [full]);
+
   const hasLive = live.length > 0;
   const onlineCount = live.filter((p) => p.online).length;
 
@@ -83,14 +94,27 @@ export default function LiveMap({ vehicles = [] }) {
   const fitPoints = hasLive ? live.map((p) => [p.lat, p.lng]) : [];
   const statusColor = hasLive ? (onlineCount > 0 ? 'text-emerald-400' : 'text-slate-400') : 'text-amber-400';
 
-  return (
-    <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-lg p-4 mb-6">
+  const card = (
+    <div
+      className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-lg p-4 mb-6"
+      style={full ? { position: 'fixed', inset: 0, zIndex: 5000, margin: 0, background: 'var(--bg-primary)', padding: '1rem', borderRadius: 0, display: 'flex', flexDirection: 'column' } : undefined}
+    >
       <div className="flex justify-between items-center mb-3">
         <div>
           <h2 className="text-lg font-semibold text-white">{tr('Live GPS tracking map')}</h2>
           <p className="text-xs text-slate-400">{tr('Vehicles currently active in road traffic')}</p>
         </div>
         <div className="flex items-center space-x-2">
+          <button
+            type="button"
+            className="btn btn-secondary"
+            style={{ padding: '0.3rem 0.6rem', fontSize: '0.75rem', display: 'inline-flex', gap: '0.3rem', alignItems: 'center' }}
+            onClick={() => setFull((f) => !f)}
+            title={full ? tr('Exit full screen (Esc)') : tr('Full screen')}
+          >
+            {full ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+            {full ? tr('Exit full screen (Esc)') : tr('Full screen')}
+          </button>
           <span className="flex h-3 w-3 relative">
             {onlineCount > 0 && <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>}
             <span className={`relative inline-flex rounded-full h-3 w-3 ${hasLive ? (onlineCount > 0 ? 'bg-emerald-500' : 'bg-slate-500') : 'bg-amber-500'}`}></span>
@@ -103,13 +127,10 @@ export default function LiveMap({ vehicles = [] }) {
         </div>
       </div>
 
-      <div style={{ height: '420px', width: '100%', borderRadius: '0.75rem', overflow: 'hidden' }}>
+      <div style={{ height: full ? undefined : '420px', flex: full ? 1 : undefined, width: '100%', borderRadius: '0.75rem', overflow: 'hidden' }}>
         <MapContainer center={defaultPosition} zoom={12} style={{ height: '100%', width: '100%' }} scrollWheelZoom={true}>
-          {/* OpenStreetMap үнэгүй хавтан */}
-          <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          />
+          <BaseLayers />
+          <ResizeOn dep={full} />
           <FitBounds points={fitPoints} fitKey={fitKey} />
 
           {geofences.map((g) =>
@@ -155,4 +176,7 @@ export default function LiveMap({ vehicles = [] }) {
       </div>
     </div>
   );
+
+  // Full screen is drawn on <body> so no parent layout or stacking context can cover it.
+  return full ? createPortal(card, document.body) : card;
 }
