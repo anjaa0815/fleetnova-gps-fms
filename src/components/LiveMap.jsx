@@ -33,7 +33,7 @@ const demoIcon = new L.DivIcon({
 
 // Live positions of the organization's trackers. When no tracker has reported yet, the map shows
 // the vehicles at placeholder positions so the page is not empty (clearly labelled as demo).
-export default function LiveMap({ vehicles = [] }) {
+export default function LiveMap({ vehicles = [], onShowRoute }) {
   const { tr } = useT();
   const { role } = useAuth();
   const canTrack = role === 'admin' || role === 'fleet_manager'; // drivers are not allowed to read live positions
@@ -156,6 +156,17 @@ export default function LiveMap({ vehicles = [] }) {
                       <p key={x.ioId}><b>{x.name}:</b> {x.value} {x.unit}</p>
                     ))}
                     <p><b>{tr('Last update:')}</b> {p.timestamp ? new Date(p.timestamp).toLocaleString() : '—'}</p>
+                    {onShowRoute && (
+                      <p style={{ marginTop: '0.4rem' }}>
+                        <button
+                          type="button"
+                          className="btn btn-primary btn-sm"
+                          onClick={() => onShowRoute({ _id: p.deviceId, name: p.vehicle?.registrationNumber || p.name })}
+                        >
+                          {tr('Show travelled route')}
+                        </button>
+                      </p>
+                    )}
                     <p><b>{tr('Status:')}</b> <span className={p.online ? 'text-emerald-600 font-semibold' : 'text-slate-500 font-semibold'}>{p.online ? tr('Online') : tr('Offline')}</span></p>
                   </div>
                 </Popup>

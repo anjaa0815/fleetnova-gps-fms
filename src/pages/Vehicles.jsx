@@ -16,6 +16,7 @@ import {
 import DataTable from '../components/DataTable.jsx';
 import Modal from '../components/Modal.jsx';
 import LiveMap from '../components/LiveMap.jsx';
+import TrackHistoryModal from '../components/TrackHistoryModal.jsx';
 import { vehicleApi, driverApi } from '../services/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useT } from '../i18n/LanguageContext.jsx';
@@ -27,6 +28,7 @@ export default function Vehicles({ onSelectVehicle }) {
 
   const [vehicles, setVehicles] = useState([]);
   const [drivers, setDrivers] = useState([]);
+  const [routeDevice, setRouteDevice] = useState(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
@@ -366,7 +368,8 @@ export default function Vehicles({ onSelectVehicle }) {
       </div>
 
       {/* Real-Time GPS Tracking Map */}
-      <LiveMap vehicles={vehicles} />
+      <LiveMap vehicles={vehicles} onShowRoute={setRouteDevice} />
+      {routeDevice && <TrackHistoryModal device={routeDevice} onClose={() => setRouteDevice(null)} />}
 
       {/* Main Data Table */}
       <DataTable

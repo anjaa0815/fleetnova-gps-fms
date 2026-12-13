@@ -1479,5 +1479,15 @@ export default {
   "Map (MapTiler)": "Газрын зураг (MapTiler)",
   "Add a free MapTiler API key (cloud.maptiler.com) to get the MapTiler street, satellite and outdoor maps in the map layer switcher. Leave it empty to use the free maps only.": "MapTiler-ийн үнэгүй API түлхүүрийг (cloud.maptiler.com) оруулбал газрын зургийн сонголтод MapTiler-ийн гудамж, хиймэл дагуул, байгалийн зураг нэмэгдэнэ. Хоосон үлдээвэл зөвхөн үнэгүй зургууд ажиллана.",
   "MapTiler API key": "MapTiler API түлхүүр",
-  "The MapTiler key may only contain letters, digits, - and _": "MapTiler түлхүүр зөвхөн латин үсэг, тоо, - болон _ агуулж болно"
+  "The MapTiler key may only contain letters, digits, - and _": "MapTiler түлхүүр зөвхөн латин үсэг, тоо, - болон _ агуулж болно",
+  "Yesterday": "Өчигдөр",
+  "Custom": "Сонгосон хугацаа",
+  "Stopped {min} min": "{min} мин зогссон",
+  "Pause": "Түр зогсоох",
+  "Play the route": "Маршрутыг тоглуулах",
+  "up to 40 km/h": "40 км/цаг хүртэл",
+  "40 - 70 km/h": "40 - 70 км/цаг",
+  "over 70 km/h": "70 км/цагаас дээш",
+  "Stop (5+ min)": "Зогсолт (5+ мин)",
+  "Show travelled route": "Туулсан замыг харах"
 };
