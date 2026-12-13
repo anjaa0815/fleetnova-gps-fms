@@ -35,6 +35,7 @@ import organizationRoutes from './server/routes/organizationRoutes.js';
 import platformRoutes from './server/routes/platformRoutes.js';
 import billingRoutes from './server/routes/billingRoutes.js';
 import publicRoutes from './server/routes/publicRoutes.js';
+import { securityHeaders } from './server/middleware/securityHeaders.js';
 import { apiLimiter, rateLimitDisabled, trustProxySetting } from './server/middleware/rateLimit.js';
 import { errorHandler, notFound } from './server/middleware/errorMiddleware.js';
 
@@ -54,6 +55,8 @@ async function startServer() {
   if (rateLimitDisabled()) console.warn('[Hutuch GPS] Rate limiting is DISABLED (RATE_LIMIT_DISABLED=true).');
 
   // Middleware
+  app.disable('x-powered-by');
+  app.use(securityHeaders);
   app.use(express.json({ limit: '1mb' }));
   app.use('/api', apiLimiter);
   app.use(express.urlencoded({ extended: true }));

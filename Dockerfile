@@ -18,5 +18,8 @@ COPY server.js ./
 COPY server ./server
 # the server shares the Mongolian dictionary with the frontend
 COPY src/i18n ./src/i18n
+# do not run as root: the local JSON store (development fallback) is the only place the app writes to
+RUN mkdir -p /app/server/data && chown -R node:node /app/server/data
+USER node
 EXPOSE 3000
 CMD ["node", "server.js"]
