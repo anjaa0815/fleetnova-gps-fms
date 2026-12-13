@@ -12,7 +12,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 export default function DashboardLayout({ currentTab, onSelectTab, currentTitle, children }) {
   const { tr } = useT();
   const { role } = useAuth();
-  const showAI = role !== 'super_admin';
+  const showAI = role !== 'super_admin' && role !== 'driver';
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isAIChatOpen, setIsAIChatOpen] = useState(false);
 

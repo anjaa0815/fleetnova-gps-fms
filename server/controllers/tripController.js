@@ -3,6 +3,14 @@ import { sameId } from '../utils/ids.js';
 import { findMissingRef } from '../utils/refs.js';
 import { beginTrip, finishTrip } from '../services/tripLifecycle.js';
 import { invalidateOpenTrips } from '../gps/tripTracking.js';
+import { driverProfileOf } from '../utils/driverProfile.js';
+
+// A driver may only see and act on trips assigned to them; managers and admins on all of the organization's.
+const ownsTrip = async (req, trip) => {
+  if (req.user?.role !== 'driver') return true;
+  const profile = await driverProfileOf(req.user);
+  return Boolean(profile) && sameId(trip.driver, profile._id);
+};
 
 // @desc Get all trips with filtering, search, pagination
 // @route GET /api/trips
@@ -18,12 +26,10 @@ export const getTrips = async (req, res, next) => {
     });
 
     // If logged in as driver, only see own trips
+    // (a driver whose login is not linked to a Driver record sees none)
     if (req.user && req.user.role === 'driver') {
-      const allDrivers = await DataEngine.find('drivers');
-      const driverProfile = allDrivers.find(d => d.email === req.user.email);
-      if (driverProfile) {
-        trips = trips.filter(t => sameId(t.driver, driverProfile._id));
-      }
+      const driverProfile = await driverProfileOf(req.user);
+      trips = driverProfile ? trips.filter(t => sameId(t.driver, driverProfile._id)) : [];
     }
 
     if (vehicle && vehicle !== 'All') {
@@ -80,7 +86,7 @@ export const getTripById = async (req, res, next) => {
       populate: ['vehicle', 'driver']
     });
 
-    if (!trip) {
+    if (!trip || !(await ownsTrip(req, trip))) {
       return res.status(404).json({ success: false, message: 'Trip not found' });
     }
 
@@ -248,7 +254,7 @@ export const createTrip = async (req, res, next) => {
 export const startTrip = async (req, res, next) => {
   try {
     const trip = await DataEngine.findById('trips', req.params.id);
-    if (!trip) {
+    if (!trip || !(await ownsTrip(req, trip))) {
       return res.status(404).json({ success: false, message: 'Trip not found' });
     }
 
@@ -257,6 +263,17 @@ export const startTrip = async (req, res, next) => {
         success: false,
         message: `Cannot start a trip that is already ${trip.status}`
       });
+    }
+
+    if (req.user?.role === 'driver') {
+      if (trip.status !== 'Scheduled') {
+        return res.status(400).json({ success: false, message: 'Only a scheduled trip can be started' });
+      }
+      const profile = await driverProfileOf(req.user);
+      const trips = await DataEngine.find('trips', { status: 'In Progress' });
+      if (trips.some((t) => sameId(t.driver, profile._id))) {
+        return res.status(400).json({ success: false, message: 'Finish your current trip before starting another' });
+      }
     }
 
     const updatedTrip = await beginTrip(trip);
@@ -279,11 +296,23 @@ export const completeTrip = async (req, res, next) => {
     const { actualEndDate = new Date(), fuelUsed = 0, tripExpense = 0 } = req.body;
     const trip = await DataEngine.findById('trips', req.params.id);
 
-    if (!trip) {
+    if (!trip || !(await ownsTrip(req, trip))) {
       return res.status(404).json({ success: false, message: 'Trip not found' });
     }
 
-    const updatedTrip = await finishTrip(trip, { actualEndDate, fuelUsed, tripExpense });
+    // completing twice would add the distance to the vehicle's mileage twice
+    if (trip.status !== 'In Progress') {
+      return res.status(400).json({ success: false, message: 'Only a trip that is in progress can be completed' });
+    }
+
+    // a driver reports litres and costs; the time is the moment of pressing the button
+    const isDriver = req.user?.role === 'driver';
+    const amount = (v) => (Number.isFinite(Number(v)) ? Math.min(Math.max(Number(v), 0), 1e9) : 0);
+    const updatedTrip = await finishTrip(trip, {
+      actualEndDate: isDriver ? new Date() : actualEndDate,
+      fuelUsed: isDriver ? amount(fuelUsed) : fuelUsed,
+      tripExpense: isDriver ? amount(tripExpense) : tripExpense
+    });
     invalidateOpenTrips(trip.vehicle?._id || trip.vehicle);
 
     return res.status(200).json({

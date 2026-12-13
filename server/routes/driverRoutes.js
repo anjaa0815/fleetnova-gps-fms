@@ -13,11 +13,11 @@ import { authorize } from '../middleware/roleMiddleware.js';
 const router = express.Router();
 
 router.route('/')
-  .get(protect, getDrivers)
+  .get(protect, authorize('admin', 'fleet_manager'), getDrivers)
   .post(protect, authorize('admin', 'fleet_manager'), createDriver);
 
 router.route('/:id')
-  .get(protect, getDriverById)
+  .get(protect, authorize('admin', 'fleet_manager'), getDriverById)
   .put(protect, authorize('admin', 'fleet_manager'), updateDriver)
   .delete(protect, authorize('admin', 'fleet_manager'), deleteDriver);
 

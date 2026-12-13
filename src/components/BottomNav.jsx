@@ -1,5 +1,5 @@
 import React from 'react';
-import { LayoutDashboard, Truck, Navigation, Bell, Menu, Building2, CreditCard } from 'lucide-react';
+import { LayoutDashboard, Truck, Navigation, Bell, Menu, Building2, CreditCard, UserCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useT } from '../i18n/LanguageContext.jsx';
 
@@ -10,7 +10,13 @@ export default function BottomNav({ currentTab, onSelectTab, onOpenMenu }) {
   const { user } = useAuth();
   const role = user?.role || 'driver';
 
-  const items = role === 'super_admin'
+  const items = role === 'driver'
+    ? [
+        { id: 'dashboard', label: tr("My day"), icon: LayoutDashboard },
+        { id: 'trips', label: tr("Trips"), icon: Navigation },
+        { id: 'profile', label: tr("Profile"), icon: UserCheck }
+      ]
+    : role === 'super_admin'
     ? [
         { id: 'organizations', label: tr("Orgs"), icon: Building2 },
         { id: 'platform-invoices', label: tr("Bills"), icon: CreditCard }

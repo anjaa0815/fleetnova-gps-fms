@@ -10,6 +10,7 @@ export default function Navbar({ currentTitle, onToggleMobile, onNavigate, onOpe
   const { user, logout } = useAuth();
   const role = user?.role || 'driver';
   const isPlatform = role === 'super_admin';
+  const isDriver = role === 'driver';
 
   return (
     <header className="navbar">
@@ -41,7 +42,7 @@ export default function Navbar({ currentTitle, onToggleMobile, onNavigate, onOpe
 
       <div className="navbar-right">
         {/* Quick FleetAI Launcher in Navbar (organization users only) */}
-        {!isPlatform && (
+        {!isPlatform && !isDriver && (
         <button
           className="btn btn-secondary btn-sm"
           onClick={onOpenFleetAI}
@@ -58,7 +59,7 @@ export default function Navbar({ currentTitle, onToggleMobile, onNavigate, onOpe
         <LanguageSwitch />
 
         {/* Notifications Component */}
-        {!isPlatform && <NotificationBell onNavigate={onNavigate} />}
+        {!isPlatform && !isDriver && <NotificationBell onNavigate={onNavigate} />}
 
         {/* Role Tag */}
         <span className={`role-badge ${role}`}>

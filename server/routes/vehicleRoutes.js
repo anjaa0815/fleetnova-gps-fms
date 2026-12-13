@@ -13,11 +13,11 @@ import { serializeCreates } from '../middleware/serializeCreates.js';
 const router = express.Router();
 
 router.route('/')
-  .get(protect, getVehicles)
+  .get(protect, authorize('admin', 'fleet_manager'), getVehicles)
   .post(protect, authorize('admin', 'fleet_manager'), serializeCreates('vehicles'), createVehicle);
 
 router.route('/:id')
-  .get(protect, getVehicleById)
+  .get(protect, authorize('admin', 'fleet_manager'), getVehicleById)
   .put(protect, authorize('admin', 'fleet_manager'), updateVehicle)
   .delete(protect, authorize('admin', 'fleet_manager'), deleteVehicle);
 

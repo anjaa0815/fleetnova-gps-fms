@@ -14,6 +14,8 @@ import VehicleDetails from './pages/VehicleDetails.jsx';
 import Drivers from './pages/Drivers.jsx';
 import DriverDetails from './pages/DriverDetails.jsx';
 import Trips from './pages/Trips.jsx';
+import DriverHome from './pages/DriverHome.jsx';
+import DriverTrips from './pages/DriverTrips.jsx';
 import Fuel from './pages/Fuel.jsx';
 import Maintenance from './pages/Maintenance.jsx';
 import Expenses from './pages/Expenses.jsx';
@@ -116,7 +118,7 @@ function MainApp() {
     devices: tr('GPS Devices & Tracking'),
     geofences: tr('Geofences & Zone Alerts'),
     'gps-reports': tr('GPS Usage Reports'),
-    dashboard: tr('Operations Dashboard'),
+    dashboard: role === 'driver' ? tr('My day') : tr('Operations Dashboard'),
     vehicles: tr('Vehicles Fleet Registry'),
     'vehicle-details': tr('Vehicle Telematics & History'),
     drivers: tr('Commercial Drivers'),
@@ -146,7 +148,8 @@ function MainApp() {
       currentTitle={titles[currentTab] || 'Хөтөч GPS'}
     >
       {/* the platform owner has no fleet data: the first render, before the organizations tab is chosen, asks for none */}
-      {currentTab === 'dashboard' && role !== 'super_admin' && <Dashboard onNavigate={navigateTo} />}
+      {currentTab === 'dashboard' && role === 'driver' && <DriverHome onNavigate={navigateTo} />}
+      {currentTab === 'dashboard' && role !== 'super_admin' && role !== 'driver' && <Dashboard onNavigate={navigateTo} />}
 
       {currentTab === 'vehicles' && (
         <Vehicles
@@ -184,7 +187,7 @@ function MainApp() {
         </ProtectedRoute>
       )}
 
-      {currentTab === 'trips' && <Trips />}
+      {currentTab === 'trips' && (role === 'driver' ? <DriverTrips /> : <Trips />)}
 
       {currentTab === 'fuel' && (
         <ProtectedRoute allowedRoles={['admin', 'fleet_manager']}>

@@ -12,6 +12,7 @@ import authRoutes from './server/routes/authRoutes.js';
 import vehicleRoutes from './server/routes/vehicleRoutes.js';
 import driverRoutes from './server/routes/driverRoutes.js';
 import tripRoutes from './server/routes/tripRoutes.js';
+import driverAppRoutes from './server/routes/driverAppRoutes.js';
 import fuelRoutes from './server/routes/fuelRoutes.js';
 import maintenanceRoutes from './server/routes/maintenanceRoutes.js';
 import expenseRoutes from './server/routes/expenseRoutes.js';
@@ -76,6 +77,7 @@ async function startServer() {
   app.use('/api/vehicles', vehicleRoutes);
   app.use('/api/drivers', driverRoutes);
   app.use('/api/trips', tripRoutes);
+  app.use('/api/driver-app', driverAppRoutes);
   app.use('/api/fuel', fuelRoutes);
   app.use('/api/maintenance', maintenanceRoutes);
   app.use('/api/expenses', expenseRoutes);

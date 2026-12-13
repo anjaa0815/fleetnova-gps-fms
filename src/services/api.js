@@ -235,3 +235,8 @@ export const dashboardApi = {
 export const aiApi = {
   chat: (message, lang) => apiRequest('/ai/chat', 'POST', { message, lang })
 };
+
+// The driver's own phone screen
+export const driverAppApi = {
+  home: () => apiRequest('/driver-app/home')
+};
