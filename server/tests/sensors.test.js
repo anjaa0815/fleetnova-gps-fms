@@ -7,6 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { encodeAvlPacket, encodeLogin } from '../gps/protocols/teltonika.js';
 import { applySensor, readSensors, validateSensors } from '../gps/sensors.js';
+import { stepFuelAlert, initialFuelState } from '../gps/fuelAlert.js';
 import { dbEnv } from './dbEnv.js';
 
 const HTTP_PORT = 3500 + Math.floor(Math.random() * 90);
@@ -115,7 +116,7 @@ test('tracker IO data: raw view, sensor setup, live values, history and tenant i
   const reg = async (org) => (await api('POST', '/auth/register', { body: { organizationName: org, name: `${org} admin`, email: `${org.toLowerCase().replace(/\s/g, '')}@sensors.example`, password: 'password123' } })).body.data;
   const a = await reg('Sensor A');
   const b = await reg('Sensor B');
-  const imei = '356307042441999';
+  const imei = '356307042441997';
   const dev = await api('POST', '/devices', { token: a.token, body: { name: 'Fuel truck', imei } });
   assert.equal(dev.status, 201, JSON.stringify(dev.body));
   const id = dev.body.data._id;
@@ -223,4 +224,55 @@ test('fuel level report: start/end, refuelling, drain and consumption from the t
   assert.equal(fleet.body.data.fuelLevel, undefined);
   const csv = await fetch(`${BASE}/reports/gps.csv?type=vehicles`, { headers: { Authorization: `Bearer ${reg.token}` } });
   assert.match(await csv.text(), /литр\/100 км/); // sensor columns, in the user's language
+});
+
+test('fuel drain alert: only a drop while standing counts, once, and refuelling or driving do not', () => {
+  const sensor = { ioId: 9, name: 'Tank', unit: 'l', kind: 'fuel', points: [{ raw: 500, value: 0 }, { raw: 4500, value: 100 }] };
+  const run = (steps) => {
+    let state = initialFuelState();
+    const events = [];
+    steps.forEach(([litres, speed], i) => {
+      const step = stepFuelAlert(state, sensor, { timestamp: new Date(1_700_000_000_000 + i * 30000), speed, io: { 9: 500 + litres * 40 } });
+      state = step.state;
+      if (step.event) events.push(step.event);
+    });
+    return events;
+  };
+  const flat = (litres, n, speed = 0) => Array.from({ length: n }, () => [litres, speed]);
+  const ramp = (from, to, n, speed = 0) => Array.from({ length: n }, (_, i) => [from + ((to - from) * (i + 1)) / n, speed]);
+
+  const theft = run([...flat(60, 8), ...ramp(60, 40, 10), ...flat(40, 6)]);
+  assert.equal(theft.length, 1, 'one alert for one drain');
+  assert.ok(theft[0].liters >= 17 && theft[0].liters <= 21, `the whole amount is reported once the level settles: ${theft[0].liters}`);
+  assert.equal(run([...flat(60, 8), ...ramp(60, 40, 10), ...flat(40, 1), [40, 40]]).length, 1, 'driving off mid-drain still reports it');
+  assert.equal(run([...flat(60, 8), ...ramp(60, 85, 10), ...flat(85, 6)]).length, 0, 'refuelling is not theft');
+  assert.equal(run([...flat(60, 8, 40), ...ramp(60, 40, 10, 40), ...flat(40, 6, 40)]).length, 0, 'burning fuel while driving is not theft');
+  assert.equal(run([...flat(60, 8), ...ramp(60, 56, 10), ...flat(56, 6)]).length, 0, 'a small drop is below the threshold');
+  assert.equal(run([...flat(60, 8), ...ramp(60, 20, 10), ...flat(20, 6)]).length >= 1, true, 'a large drain is reported');
+});
+
+test('fuel drain alert: a notification is created from live tracker data', async () => {
+  const reg = (await api('POST', '/auth/register', { body: { organizationName: 'Fuel Theft', name: 'Theft admin', email: 'theft@sensors.example', password: 'password123' } })).body.data;
+  const veh = await api('POST', '/vehicles', { token: reg.token, body: { registrationNumber: 'THEFT 1', vehicleType: 'Truck', brand: 'T', model: '1', fuelType: 'Diesel' } });
+  const imei = '356307042442003';
+  const dev = await api('POST', '/devices', { token: reg.token, body: { name: 'Tank', imei, vehicle: veh.body.data._id } });
+  assert.equal(veh.status, 201, JSON.stringify(veh.body));
+  assert.equal(dev.status, 201, JSON.stringify(dev.body));
+  const tank = { ioId: 9, name: 'Tank', unit: 'l', kind: 'fuel', points: [{ raw: 500, value: 0 }, { raw: 4500, value: 100 }] };
+  assert.equal((await api('PUT', `/devices/${dev.body.data._id}`, { token: reg.token, body: { sensors: [tank] } })).status, 200);
+
+  // the last nine minutes, one report per 20 s: 8 reports at 60 l, then the level falls to 40 l while the vehicle stands
+  const start = Date.now() - 9 * 60000;
+  const litres = [...Array(8).fill(60), ...Array.from({ length: 10 }, (_, i) => 60 - ((i + 1) * 20) / 10), ...Array(6).fill(40)];
+  const records = litres.map((l, i) => ({
+    timestamp: new Date(start + i * 20000), lat: 47.9, lng: 106.9, altitude: 1300, heading: 0, satellites: 9, speed: 0,
+    io: { 239: 1, 9: Math.round(500 + l * 40) }
+  }));
+  assert.equal(await sendPacket(imei, records), records.length);
+
+  const list = (await api('GET', '/notifications', { token: reg.token })).body.data;
+  const theft = list.filter((n) => n.type === 'fuel_drain');
+  assert.equal(theft.length, 1, JSON.stringify(list.map((n) => n.type)));
+  assert.match(theft[0].message, /THEFT 1/);
+  assert.ok(theft[0].params.liters >= 10);
 });

@@ -1489,5 +1489,7 @@ export default {
   "40 - 70 km/h": "40 - 70 км/цаг",
   "over 70 km/h": "70 км/цагаас дээш",
   "Stop (5+ min)": "Зогсолт (5+ мин)",
-  "Show travelled route": "Туулсан замыг харах"
+  "Show travelled route": "Туулсан замыг харах",
+  "Possible fuel theft": "Түлш хулгайлагдсан байж болзошгүй",
+  "{vehicle}: fuel level dropped by {liters} {unit} while standing ({from} to {to} {unit}).": "{vehicle}: зогсож байхад түлшний түвшин {liters} {unit}-аар буурлаа ({from}-оос {to} {unit} болсон)."
 };

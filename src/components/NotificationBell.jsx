@@ -59,6 +59,7 @@ export default function NotificationBell({ onNavigate }) {
 
   const getIcon = (type) => {
     if (type === 'speeding') return <ShieldAlert size={16} color="#fb7185" />;
+    if (type === 'fuel_drain') return <AlertTriangle size={16} color="#f97316" />;
     if (type.startsWith('geofence')) return <MapPin size={16} color="#a78bfa" />;
     if (type.includes('overdue') || type.includes('danger')) return <ShieldAlert size={16} color="#fb7185" />;
     if (type.includes('expiry') || type.includes('due')) return <AlertTriangle size={16} color="#fbbf24" />;
