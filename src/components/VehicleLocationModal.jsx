@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { MapContainer, TileLayer, Marker } from 'react-leaflet';
+import { MapContainer, Marker } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
+import BaseLayers from './BaseLayers.jsx';
 import { ExternalLink, MapPinOff } from 'lucide-react';
 import Modal from './Modal.jsx';
 import Loading from './Loading.jsx';
@@ -56,7 +57,7 @@ export default function VehicleLocationModal({ isOpen, onClose, vehicle }) {
         <>
           <div style={{ height: '380px', borderRadius: 'var(--radius-md)', overflow: 'hidden' }}>
             <MapContainer center={[p.lat, p.lng]} zoom={15} style={{ height: '100%', width: '100%' }} scrollWheelZoom={true}>
-              <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+              <BaseLayers />
               <FitBounds points={[[p.lat, p.lng]]} fitKey={vehicle._id} />
               <Marker position={[p.lat, p.lng]} icon={vehicleIcon(p.heading, p.online)} />
             </MapContainer>
