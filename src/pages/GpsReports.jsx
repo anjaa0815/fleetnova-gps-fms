@@ -4,6 +4,7 @@ import Loading from '../components/Loading.jsx';
 import PrintHeader from '../components/PrintHeader.jsx';
 import { gpsReportApi, vehicleApi } from '../services/api.js';
 import { useT } from '../i18n/LanguageContext.jsx';
+import FuelLevelChart from '../components/FuelLevelChart.jsx';
 
 const dateInput = (d) => {
   const pad = (n) => String(n).padStart(2, '0');
@@ -188,6 +189,12 @@ export default function GpsReports() {
                 `${tr('about {liters} litres of fuel', { liters: summary.idleFuelLiters })}${summary.idleFuelCost ? ` · ${summary.idleFuelCost.toLocaleString()} ₮` : ''}`
               )}
               {card(tr('Fuel purchased'), `${summary.fuelLiters} L`, summary.kmPerLiter ? `${summary.kmPerLiter} ${tr('km/L')}` : '—')}
+              {summary.sensorVehicles > 0 &&
+                card(
+                  tr('Fuel burnt (sensor)'),
+                  `${summary.sensorConsumedL} L`,
+                  `${tr('Refuelled')}: ${summary.sensorRefuelL} L · ${tr('Drained')}: ${summary.sensorDrainL} L`
+                )}
             </div>
 
             {/* Daily distance */}
@@ -212,6 +219,39 @@ export default function GpsReports() {
                 <button className="btn btn-secondary btn-sm no-print" style={{ alignSelf: 'flex-start' }} onClick={() => setVehicleId('')}>
                   <ArrowLeft size={14} /> {tr('All vehicles')}
                 </button>
+                {data.fuelLevel && (
+                  <div className="card">
+                    <h3 className="card-title" style={{ marginBottom: '0.5rem' }}>
+                      {selectedVehicle.registrationNumber} · {tr('Fuel level (sensor)')}
+                    </h3>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '0.75rem', marginBottom: '1rem' }}>
+                      {card(tr('Start'), `${data.fuelLevel.startL} ${data.fuelLevel.unit}`)}
+                      {card(tr('End'), `${data.fuelLevel.endL} ${data.fuelLevel.unit}`)}
+                      {card(tr('Fuel burnt'), `${data.fuelLevel.consumedL} ${data.fuelLevel.unit}`, selectedVehicle.sensorLPer100 ? `${selectedVehicle.sensorLPer100} ${tr('L/100 km')}` : null)}
+                      {card(tr('Refuelled'), `${data.fuelLevel.refuelL} ${data.fuelLevel.unit}`, `${data.fuelLevel.refuelCount}× `)}
+                      {card(tr('Drained'), `${data.fuelLevel.drainL} ${data.fuelLevel.unit}`, `${data.fuelLevel.drainCount}× `)}
+                    </div>
+                    <FuelLevelChart fuel={data.fuelLevel} />
+                    {data.fuelLevel.events.length > 0 && (
+                      <div className="table-responsive" style={{ marginTop: '1rem' }}>
+                        <table className="data-table">
+                          <thead><tr><th>{tr('Event')}</th><th>{tr('Time')}</th><th>{tr('Amount')}</th><th>{tr('Level')}</th><th>{tr('Location')}</th></tr></thead>
+                          <tbody>
+                            {data.fuelLevel.events.map((e) => (
+                              <tr key={`${e.type}-${e.t}`}>
+                                <td><span className={`badge ${e.type === 'refuel' ? 'badge-active' : 'badge-inactive'}`}>{e.type === 'refuel' ? tr('Refuelling') : tr('Fuel drain')}</span></td>
+                                <td>{new Date(e.t).toLocaleString()}</td>
+                                <td>{e.type === 'refuel' ? '+' : '−'}{e.liters} {data.fuelLevel.unit}</td>
+                                <td>{e.from} → {e.to}</td>
+                                <td style={{ fontSize: '0.8rem' }}>{e.lat?.toFixed?.(5)}, {e.lng?.toFixed?.(5)}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                )}
                 <div className="card">
                   <h3 className="card-title" style={{ marginBottom: '1rem' }}>{selectedVehicle.registrationNumber} · {tr('Trips')} ({data.trips?.length || 0})</h3>
                   {data.trips?.length ? (
@@ -306,7 +346,7 @@ export default function GpsReports() {
                     <thead>
                       <tr>
                         <th>{tr('Vehicle')}</th><th>{tr('Distance')}</th><th>{tr('Trips')}</th><th>{tr('Driving time')}</th>
-                        <th>{tr('Stopped')}</th><th>{tr('Idling')}</th><th>{tr('Idling %')}</th><th>{tr('Max speed')}</th><th>{tr('Speeding alerts')}</th><th>{tr('Score')}</th><th>{tr('Fuel purchased')}</th>
+                        <th>{tr('Stopped')}</th><th>{tr('Idling')}</th><th>{tr('Idling %')}</th><th>{tr('Max speed')}</th><th>{tr('Speeding alerts')}</th><th>{tr('Score')}</th><th>{tr('Fuel purchased')}</th><th>{tr('Fuel burnt (sensor)')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -323,6 +363,14 @@ export default function GpsReports() {
                           <td>{v.speedingAlerts}</td>
                           <td><ScoreBadge score={v.score} grade={v.grade} /></td>
                           <td>{v.fuelLiters} L{v.kmPerLiter ? ` · ${v.kmPerLiter} ${tr('km/L')}` : ''}</td>
+                          <td>
+                            {v.fuelSensor ? (
+                              <>
+                                {v.fuelSensor.consumedL} L{v.sensorLPer100 ? ` · ${v.sensorLPer100} ${tr('L/100 km')}` : ''}
+                                {v.fuelSensor.drainCount > 0 && <div style={{ fontSize: '0.72rem', color: '#fb7185' }}>{tr('Drained')}: {v.fuelSensor.drainL} L</div>}
+                              </>
+                            ) : '—'}
+                          </td>
                         </tr>
                       ))}
                     </tbody>
