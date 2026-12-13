@@ -33,6 +33,8 @@ const deviceSchema = new mongoose.Schema(
           kind: { type: String, default: 'value' },
           multiplier: { type: Number, default: 1 },
           offset: { type: Number, default: 0 },
+          validMin: { type: Number, default: null },
+          validMax: { type: Number, default: null },
           points: [{ _id: false, raw: Number, value: Number }]
         }
       ],

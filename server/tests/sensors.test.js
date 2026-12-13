@@ -84,6 +84,16 @@ test('sensor maths: multiplier / offset and calibration table', () => {
   assert.equal(applySensor(tank, 100), 0); // below the table: stays at empty
   assert.equal(applySensor(tank, 9999), 200); // above: stays at full
   assert.equal(applySensor({}, 'deadbeef'), null); // non-numeric IO
+  // valid range: 1.00-4.94 V -> 0-64 l, anything outside is a sensor fault (no value)
+  const bongo = { validMin: 1000, validMax: 4940, points: [{ raw: 1000, value: 0 }, { raw: 4940, value: 64 }] };
+  assert.equal(applySensor(bongo, 500), null);
+  assert.equal(applySensor(bongo, 5200), null);
+  assert.equal(applySensor(bongo, 1000), 0);
+  assert.equal(applySensor(bongo, 4940), 64);
+  assert.equal(Math.round(applySensor(bongo, 2970) * 100) / 100, 32);
+  assert.equal(validateSensors([{ ioId: 9, name: 'a', validMin: 5, validMax: 5 }]).ok, false);
+  assert.equal(validateSensors([{ ioId: 9, name: 'a', validMin: 'x' }]).ok, false);
+  assert.deepEqual(validateSensors([{ ioId: 9, name: 'a', validMin: '1000', validMax: '' }]).sensors[0].validMin, 1000);
   assert.deepEqual(readSensors([{ ioId: 9, name: 'Fuel', unit: 'l', kind: 'fuel', ...tank }], { 9: 1500 }), [
     { ioId: 9, name: 'Fuel', unit: 'l', kind: 'fuel', raw: 1500, value: 30 }
   ]);

@@ -1445,5 +1445,14 @@ export default {
   "Multiplier and offset must be numbers": "Үржүүлэгч, нэмэлт нь тоо байх ёстой",
   "Calibration points must be numbers": "Тохируулгын цэгүүд тоо байх ёстой",
   "Calibration points need different raw values": "Тохируулгын цэгүүдийн анхны утга давхцаж болохгүй",
-  "Calibration needs at least 2 points": "Тохируулгад дор хаяж 2 цэг хэрэгтэй"
+  "Calibration needs at least 2 points": "Тохируулгад дор хаяж 2 цэг хэрэгтэй",
+  "Valid from (raw)": "Хүчинтэй муж: доод (анхны утга)",
+  "Valid up to (raw)": "Хүчинтэй муж: дээд (анхны утга)",
+  "Readings outside the valid range (sensor unplugged, wire cut) give no value. Leave empty for no limit.": "Хүчинтэй мужаас гадуурх уншилт (мэдрэгч салсан, утас тасарсан) утга өгөхгүй. Хоосон бол хязгааргүй.",
+  "Import a script from another system (volts)": "Өөр системийн скрипт оруулах (вольтоор)",
+  "Import": "Оруулах",
+  "The script could not be read. Expected for example 0:1.00#null,1.00:4.94#0:64,4.94:15.00#null": "Скриптийг уншиж чадсангүй. Жишээ: 0:1.00#null,1.00:4.94#0:64,4.94:15.00#null",
+  "Volts are converted to millivolts (the tracker reports millivolts).": "Вольтыг милливольт руу хөрвүүлнэ (трекер милливольтоор илгээдэг).",
+  "Valid range must be numbers": "Хүчинтэй муж тоо байх ёстой",
+  "Valid range: the lowest value must be below the highest": "Хүчинтэй муж: доод утга дээд утгаасаа бага байх ёстой"
 };
