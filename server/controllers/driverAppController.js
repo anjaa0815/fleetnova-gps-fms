@@ -2,6 +2,7 @@ import { DataEngine } from '../models/dataEngine.js';
 import { sameId, idOf } from '../utils/ids.js';
 import { driverProfileOf } from '../utils/driverProfile.js';
 import { isOnline } from './deviceController.js';
+import { weighingSummary } from '../utils/weighing.js';
 import { ingestRecords } from '../gps/ingestion.js';
 import { enqueueDeliveries } from '../notify/dispatcher.js';
 
@@ -17,6 +18,8 @@ const tripView = (t) => ({
   destinationPoint: t.destinationPoint || null,
   distance: t.distance,
   cargoType: t.cargoType || '',
+  weighings: t.weighings || null,
+  weighingSummary: weighingSummary(t.weighings),
   startDate: t.startDate,
   expectedEndDate: t.expectedEndDate,
   actualStartDate: t.actualStartDate || null,

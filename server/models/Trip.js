@@ -93,7 +93,9 @@ const tripSchema = new mongoose.Schema(
     trackingToken: { type: String, default: undefined },
     consigneeName: { type: String, default: '', trim: true, maxlength: 80 },
     consigneePhone: { type: String, default: '', trim: true, maxlength: 30 },
-    consigneeEmail: { type: String, default: '', trim: true, maxlength: 200 }
+    consigneeEmail: { type: String, default: '', trim: true, maxlength: 200 },
+    // Weighbridge records in kg: { empty, loaded, unloaded }, each { weightKg, at, place, ticketNo, by } (see server/utils/weighing.js)
+    weighings: { type: mongoose.Schema.Types.Mixed, default: null }
   },
   {
     timestamps: true

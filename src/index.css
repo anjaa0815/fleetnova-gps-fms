@@ -1458,3 +1458,28 @@ button, input, select, textarea {
 }
 .switch.on { background: #10b981; }
 .switch.on span { transform: translateX(20px); }
+
+/* Weighbridge */
+.weigh-stage {
+  padding: 0.8rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+}
+.weigh-summary {
+  padding: 0.8rem;
+  border-radius: var(--radius-md);
+  background: rgba(6, 182, 212, 0.08);
+  border: 1px solid rgba(6, 182, 212, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.weigh-summary > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+}
+.weigh-summary span { color: var(--text-secondary); }

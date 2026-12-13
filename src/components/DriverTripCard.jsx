@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { MapPin, Navigation, Play, CheckCircle2, Package, Clock, Route } from 'lucide-react';
+import { MapPin, Navigation, Play, CheckCircle2, Package, Clock, Route, Scale } from 'lucide-react';
+import WeighbridgeModal from './WeighbridgeModal.jsx';
+import { summarizeWeighings, formatKg } from '../utils/weighing.js';
 import Modal from './Modal.jsx';
 import { tripApi } from '../services/api.js';
 import { useT } from '../i18n/LanguageContext.jsx';
@@ -21,6 +23,7 @@ export default function DriverTripCard({ trip, canStart = true, onChanged, compa
   const { tr } = useT();
   const [confirmStart, setConfirmStart] = useState(false);
   const [finishing, setFinishing] = useState(false);
+  const [weighing, setWeighing] = useState(false);
   const [fuelUsed, setFuelUsed] = useState('');
   const [tripExpense, setTripExpense] = useState('');
   const [busy, setBusy] = useState(false);
@@ -56,6 +59,20 @@ export default function DriverTripCard({ trip, canStart = true, onChanged, compa
         <span><Clock size={13} /> {when(trip.status === 'Completed' ? trip.actualEndDate : trip.startDate)}{trip.status !== 'Completed' ? ` → ${when(trip.expectedEndDate)}` : ''}</span>
       </div>
 
+      {(() => {
+        const s = summarizeWeighings(trip.weighings);
+        const units = { kg: tr('kg'), t: tr('t') };
+        return s.netKg !== null
+          ? <div style={{ fontSize: '0.8rem', color: 'var(--accent-cyan)' }}>⚖ {tr('Net cargo')}: {formatKg(s.netKg, units)}</div>
+          : null;
+      })()}
+
+      {!compact && (trip.status === 'In Progress' || trip.status === 'Scheduled') && (
+        <button type="button" className="btn btn-secondary driver-btn" onClick={() => setWeighing(true)}>
+          <Scale size={18} /> {tr('Weighbridge')}
+        </button>
+      )}
+
       {!compact && trip.status === 'In Progress' && (
         <div className="driver-actions">
           <a className="btn btn-secondary driver-btn" href={navigationUrl(trip)} target="_blank" rel="noopener noreferrer">
@@ -86,6 +103,8 @@ export default function DriverTripCard({ trip, canStart = true, onChanged, compa
       )}
 
       {error && !finishing && <div className="driver-error">{error}</div>}
+
+      {weighing && <WeighbridgeModal trip={trip} onClose={() => setWeighing(false)} onChanged={onChanged} />}
 
       <Modal isOpen={finishing} onClose={() => setFinishing(false)} title={tr("Finish trip")} maxWidth="420px">
         <p style={{ color: 'var(--text-secondary)', marginBottom: '1rem', fontSize: '0.9rem' }}>
