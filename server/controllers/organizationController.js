@@ -112,6 +112,14 @@ export const updateMyOrganization = async (req, res, next) => {
       update.settings = { ...(req.org.settings || {}), ...(update.settings || {}), idleFuelLph: lph };
     }
 
+    if (settings !== undefined && settings.mapTilerKey !== undefined) {
+      const key = String(settings.mapTilerKey || '').trim();
+      if (!/^[A-Za-z0-9_-]{0,64}$/.test(key)) {
+        return res.status(400).json({ success: false, message: 'The MapTiler key may only contain letters, digits, - and _' });
+      }
+      update.settings = { ...(req.org.settings || {}), ...(update.settings || {}), mapTilerKey: key };
+    }
+
     if (settings !== undefined && settings.autoTrip !== undefined) {
       const a = settings.autoTrip || {};
       const current = autoTripSettings(req.org);

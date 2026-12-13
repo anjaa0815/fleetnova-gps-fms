@@ -515,6 +515,9 @@ test('scheduled report settings: validation, normalising, and a test report on d
   assert.deepEqual(saved.body.data.settings.report, { enabled: true, frequency: 'daily', recipients: ['boss@example.com', 'second@example.com'] });
   assert.equal(saved.body.data.settings.report.lastSentKey, undefined, 'internal bookkeeping stays inside');
   assert.equal((await api('PUT', '/organization', { token: org.token, body: { settings: { idleFuelLph: 3.5 } } })).body.data.settings.idleFuelLph, 3.5);
+  // MapTiler key: validated, saved, returned
+  assert.equal((await api('PUT', '/organization', { token: org.token, body: { settings: { mapTilerKey: 'bad key!' } } })).status, 400);
+  assert.equal((await api('PUT', '/organization', { token: org.token, body: { settings: { mapTilerKey: ' AbC_123-xyz ' } } })).body.data.settings.mapTilerKey, 'AbC_123-xyz');
   // other settings do not disturb the report settings
   const after = await api('GET', '/organization', { token: org.token });
   assert.equal(after.body.data.settings.report.enabled, true);
