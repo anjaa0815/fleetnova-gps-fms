@@ -23,6 +23,8 @@ const organizationSchema = new mongoose.Schema(
       speedLimitKmh: { type: Number, default: 0, min: 0, max: 300 },
       // litres per hour an idling engine burns (0 = use the default); prices the idling in the GPS report
       idleFuelLph: { type: Number, default: 0, min: 0, max: 50 },
+      // MapTiler API key (public by nature: it is part of the tile URLs); unlocks the MapTiler base maps
+      mapTilerKey: { type: String, default: '', trim: true, maxlength: 64 },
       // Trips start when the vehicle leaves the source and complete when it arrives at the destination
       autoTrip: {
         enabled: { type: Boolean, default: false },

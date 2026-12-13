@@ -57,6 +57,7 @@ export const serializeOrg = (org) =>
     settings: {
       speedLimitKmh: org.settings?.speedLimitKmh || 0,
       idleFuelLph: org.settings?.idleFuelLph || 0,
+      mapTilerKey: org.settings?.mapTilerKey || '',
       delivery: deliverySettings(org),
       report: reportSettings(org),
       autoTrip: autoTripSettings(org)

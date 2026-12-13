@@ -1471,5 +1471,13 @@ export default {
   "Sensor: drained litres": "Мэдрэгч: алдсан/сорсон, литр",
   "Sensor: litres per 100 km": "Мэдрэгч: литр/100 км",
   "Fuel by tank sensors ({count} vehicles): burnt {burnt} l, refuelled {refuel} l, drained {drain} l": "Түлшний мэдрэгчээр ({count} машин): шатсан {burnt} л, цэнэглэсэн {refuel} л, алдсан/сорсон {drain} л",
-  "Possible fuel drain": "Түлш сорсон байж болзошгүй"
+  "Possible fuel drain": "Түлш сорсон байж болзошгүй",
+  "MapTiler streets": "MapTiler гудамж",
+  "MapTiler satellite": "MapTiler хиймэл дагуул",
+  "MapTiler outdoor": "MapTiler байгаль, замын",
+  "Map settings saved": "Газрын зургийн тохиргоо хадгалагдлаа",
+  "Map (MapTiler)": "Газрын зураг (MapTiler)",
+  "Add a free MapTiler API key (cloud.maptiler.com) to get the MapTiler street, satellite and outdoor maps in the map layer switcher. Leave it empty to use the free maps only.": "MapTiler-ийн үнэгүй API түлхүүрийг (cloud.maptiler.com) оруулбал газрын зургийн сонголтод MapTiler-ийн гудамж, хиймэл дагуул, байгалийн зураг нэмэгдэнэ. Хоосон үлдээвэл зөвхөн үнэгүй зургууд ажиллана.",
+  "MapTiler API key": "MapTiler API түлхүүр",
+  "The MapTiler key may only contain letters, digits, - and _": "MapTiler түлхүүр зөвхөн латин үсэг, тоо, - болон _ агуулж болно"
 };

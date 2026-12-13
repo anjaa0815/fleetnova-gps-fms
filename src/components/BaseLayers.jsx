@@ -1,6 +1,7 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { LayersControl, LayerGroup, TileLayer, useMap, useMapEvents } from 'react-leaflet';
 import { useT } from '../i18n/LanguageContext.jsx';
+import { organizationApi } from '../services/api.js';
 
 const STORAGE_KEY = 'hutuch.baseMap';
 
@@ -80,10 +81,49 @@ const MAPS = [
   }
 ];
 
-const remembered = () => {
+// MapTiler maps need the organization's own (free) API key, set in Settings
+const MAPTILER_ATTRIBUTION =
+  '&copy; <a href="https://www.maptiler.com/copyright/">MapTiler</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+const maptilerMaps = (key) => [
+  { id: 'mt-streets', label: 'MapTiler streets', url: `https://api.maptiler.com/maps/streets-v2/256/{z}/{x}/{y}.png?key=${key}`, attribution: MAPTILER_ATTRIBUTION, maxZoom: 22, maxNativeZoom: 20 },
+  { id: 'mt-satellite', label: 'MapTiler satellite', url: `https://api.maptiler.com/maps/hybrid/256/{z}/{x}/{y}.jpg?key=${key}`, attribution: MAPTILER_ATTRIBUTION, maxZoom: 22, maxNativeZoom: 20 },
+  { id: 'mt-outdoor', label: 'MapTiler outdoor', url: `https://api.maptiler.com/maps/outdoor-v2/256/{z}/{x}/{y}.png?key=${key}`, attribution: MAPTILER_ATTRIBUTION, maxZoom: 22, maxNativeZoom: 20 }
+];
+const allMaps = (key) => (key ? [...MAPS, ...maptilerMaps(key)] : MAPS);
+
+// The key is shared by every map on the page: loaded once, updated when it is saved in Settings.
+let mapKey = null; // null = not loaded yet
+let loading = false;
+const listeners = new Set();
+export function setMapTilerKey(key) {
+  mapKey = key || '';
+  listeners.forEach((fn) => fn(mapKey));
+}
+function useMapTilerKey() {
+  const [key, setKey] = useState(mapKey || '');
+  useEffect(() => {
+    listeners.add(setKey);
+    if (mapKey === null && !loading) {
+      loading = true;
+      organizationApi
+        .get()
+        .then((res) => setMapTilerKey(res.data?.settings?.mapTilerKey || ''))
+        .catch(() => {
+          mapKey = '';
+        })
+        .finally(() => {
+          loading = false;
+        });
+    }
+    return () => listeners.delete(setKey);
+  }, []);
+  return key;
+}
+
+const remembered = (maps) => {
   try {
     const id = localStorage.getItem(STORAGE_KEY);
-    return MAPS.some((m) => m.id === id) ? id : 'street';
+    return maps.some((m) => m.id === id) ? id : 'street';
   } catch {
     return 'street';
   }
@@ -102,11 +142,13 @@ export function ResizeOn({ dep }) {
 // Layer switcher with several base maps; replaces a single <TileLayer>.
 export default function BaseLayers() {
   const { tr } = useT();
-  const selected = remembered();
+  const key = useMapTilerKey();
+  const maps = allMaps(key);
+  const selected = remembered(maps);
   return (
     <>
-      <LayersControl position="topright">
-        {MAPS.map((m) => (
+      <LayersControl key={key ? 'mt' : 'free'} position="topright">
+        {maps.map((m) => (
           <LayersControl.BaseLayer key={m.id} name={tr(m.label)} checked={m.id === selected}>
             {m.overlayUrl ? (
               <LayerGroup>
@@ -114,22 +156,22 @@ export default function BaseLayers() {
                 <TileLayer url={m.overlayUrl} maxZoom={m.maxZoom} maxNativeZoom={13} />
               </LayerGroup>
             ) : (
-              <TileLayer attribution={m.attribution} url={m.url} maxZoom={m.maxZoom} maxNativeZoom={m.maxZoom} />
+              <TileLayer attribution={m.attribution} url={m.url} maxZoom={m.maxZoom} maxNativeZoom={m.maxNativeZoom || m.maxZoom} />
             )}
           </LayersControl.BaseLayer>
         ))}
       </LayersControl>
-      <RememberTr />
+      <RememberTr maps={maps} />
     </>
   );
 }
 
 // Matches the translated layer name back to its id.
-function RememberTr() {
+function RememberTr({ maps }) {
   const { tr } = useT();
   useMapEvents({
     baselayerchange: (e) => {
-      const m = MAPS.find((x) => tr(x.label) === e.name);
+      const m = maps.find((x) => tr(x.label) === e.name);
       if (!m) return;
       try {
         localStorage.setItem(STORAGE_KEY, m.id);
