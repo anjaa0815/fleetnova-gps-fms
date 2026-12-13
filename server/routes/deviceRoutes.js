@@ -4,7 +4,8 @@ import {
   createDevice,
   updateDevice,
   deleteDevice,
-  getConnectionInfo
+  getConnectionInfo,
+  getDeviceData
 } from '../controllers/deviceController.js';
 import { sendCommand, listCommands, cancelPendingCommand } from '../controllers/deviceCommandController.js';
 import { rateLimit } from '../middleware/rateLimit.js';
@@ -18,6 +19,7 @@ router.use(protect, authorize('admin', 'fleet_manager'));
 
 router.get('/connection-info', getConnectionInfo);
 router.route('/').get(getDevices).post(serializeCreates('devices'), createDevice);
+router.get('/:id/data', getDeviceData);
 router.route('/:id').put(updateDevice).delete(deleteDevice);
 
 // Commands to a tracker. The role rules per command type are enforced in the service (engine commands: admin only).

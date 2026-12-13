@@ -22,6 +22,24 @@ const deviceSchema = new mongoose.Schema(
       overLimitCount: { type: Number, default: 0 },
       speedingAlerted: { type: Boolean, default: false }
     },
+    // Sensors read from the tracker's IO elements (fuel level, temperature, ...): see server/gps/sensors.js
+    sensors: {
+      type: [
+        {
+          _id: false,
+          ioId: Number,
+          name: String,
+          unit: String,
+          kind: { type: String, default: 'value' },
+          multiplier: { type: Number, default: 1 },
+          offset: { type: Number, default: 0 },
+          points: [{ _id: false, raw: Number, value: Number }]
+        }
+      ],
+      default: []
+    },
+    // Latest raw IO elements reported by the tracker ({ "9": 2450, ... }) for the device data view
+    lastIo: { type: mongoose.Schema.Types.Mixed, default: null },
     lastPosition: {
       lat: Number,
       lng: Number,

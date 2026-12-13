@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Radio, Plus, Pencil, Trash2, Route as RouteIcon, Copy, Terminal } from 'lucide-react';
+import { Radio, Plus, Pencil, Trash2, Route as RouteIcon, Copy, Terminal, SlidersHorizontal } from 'lucide-react';
 import Modal from '../components/Modal.jsx';
 import Loading from '../components/Loading.jsx';
 import TrackHistoryModal from '../components/TrackHistoryModal.jsx';
+import DeviceDataModal from '../components/DeviceDataModal.jsx';
 import DeviceCommandsModal from '../components/DeviceCommandsModal.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { deviceApi, vehicleApi } from '../services/api.js';
@@ -29,6 +30,7 @@ export default function Devices() {
   const [created, setCreated] = useState(null); // freshly created device (shows connection details)
   const [historyDevice, setHistoryDevice] = useState(null);
   const [commandDevice, setCommandDevice] = useState(null);
+  const [dataDevice, setDataDevice] = useState(null);
 
   const load = async () => {
     try {
@@ -229,6 +231,9 @@ export default function Devices() {
                             <Terminal size={14} />
                           </button>
                         )}
+                        <button className="btn btn-secondary btn-sm" title={tr('Device data and sensors')} onClick={() => setDataDevice(d)}>
+                          <SlidersHorizontal size={14} />
+                        </button>
                         <button className="btn btn-secondary btn-sm" title={tr('Route history')} onClick={() => setHistoryDevice(d)}>
                           <RouteIcon size={14} />
                         </button>
@@ -341,6 +346,7 @@ export default function Devices() {
       </Modal>
 
       {commandDevice && <DeviceCommandsModal device={commandDevice} onClose={() => setCommandDevice(null)} />}
+      {dataDevice && <DeviceDataModal device={dataDevice} onClose={() => setDataDevice(null)} onSaved={load} />}
       {historyDevice && <TrackHistoryModal device={historyDevice} onClose={() => setHistoryDevice(null)} />}
     </div>
   );

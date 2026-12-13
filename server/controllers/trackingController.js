@@ -29,6 +29,7 @@ export const getLivePositions = async (req, res, next) => {
         online: d.online,
         lastSeenAt: d.lastSeenAt,
         vehicle: d.vehicle,
+        sensors: d.sensorValues,
         ...d.lastPosition
       }));
     res.status(200).json({ success: true, data });

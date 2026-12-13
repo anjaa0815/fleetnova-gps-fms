@@ -74,6 +74,7 @@ export const deviceApi = {
   update: (id, data) => apiRequest(`/devices/${id}`, 'PUT', data),
   delete: (id) => apiRequest(`/devices/${id}`, 'DELETE'),
   connectionInfo: () => apiRequest('/devices/connection-info'),
+  data: (id) => apiRequest(`/devices/${id}/data`),
   commands: (id) => apiRequest(`/devices/${id}/commands`),
   sendCommand: (id, data) => apiRequest(`/devices/${id}/commands`, 'POST', data),
   cancelCommand: (id, commandId) => apiRequest(`/devices/${id}/commands/${commandId}/cancel`, 'POST')
