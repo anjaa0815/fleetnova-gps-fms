@@ -23,6 +23,7 @@ import {
   X
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
+import InstallApp from './InstallApp.jsx';
 import HutuchLogo from './HutuchLogo.jsx';
 import { useT } from '../i18n/LanguageContext.jsx';
 
@@ -123,6 +124,7 @@ export default function Sidebar({ currentTab, onSelectTab, isMobileOpen, onClose
               <div
                 key={item.id}
                 onClick={() => handleTabClick(item.id)}
+                title={item.label}
                 className={`nav-link-item ${isActive ? 'active' : ''}`}
               >
                 <Icon size={18} />
@@ -134,6 +136,7 @@ export default function Sidebar({ currentTab, onSelectTab, isMobileOpen, onClose
 
         {/* User Footer & Logout */}
         <div className="sidebar-footer">
+          <InstallApp />
           <div className="user-snippet-card">
             <div className="user-avatar-circle">
               {user?.name ? user.name.charAt(0).toUpperCase() : 'U'}
@@ -163,6 +166,7 @@ export default function Sidebar({ currentTab, onSelectTab, isMobileOpen, onClose
             </div>
             <button
               onClick={logout}
+              className="sidebar-logout"
               title={tr("Logout")}
               style={{
                 background: 'transparent',

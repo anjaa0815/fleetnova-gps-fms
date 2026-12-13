@@ -115,7 +115,12 @@ async function startServer() {
     // Production static serving
     const distPath = path.resolve(__dirname, 'dist');
 
-    app.use(express.static(distPath));
+    app.use(express.static(distPath, {
+      setHeaders(res, filePath) {
+        // the service worker and the manifest must always be re-checked so an update reaches phones
+        if (/[\\/](sw\.js|manifest\.webmanifest)$/.test(filePath)) res.setHeader('Cache-Control', 'no-cache');
+      }
+    }));
 
     app.get('*', (req, res) => {
       res.sendFile(path.resolve(distPath, 'index.html'));

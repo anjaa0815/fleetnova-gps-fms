@@ -3,6 +3,7 @@ import Sidebar from '../components/Sidebar.jsx';
 import Navbar from '../components/Navbar.jsx';
 import FleetAIChat from '../components/FleetAIChat.jsx';
 import TrialBanner from '../components/TrialBanner.jsx';
+import BottomNav from '../components/BottomNav.jsx';
 import ActingBanner from '../components/ActingBanner.jsx';
 import { Sparkles } from 'lucide-react';
 import { useT } from '../i18n/LanguageContext.jsx';
@@ -41,6 +42,8 @@ export default function DashboardLayout({ currentTab, onSelectTab, currentTitle,
           {children}
         </main>
       </div>
+
+      <BottomNav currentTab={currentTab} onSelectTab={onSelectTab} onOpenMenu={() => setIsMobileOpen(true)} />
 
       {/* Floating AI Assistant Trigger Button (when not on full fleet-ai page) */}
       {showAI && currentTab !== 'fleet-ai' && (

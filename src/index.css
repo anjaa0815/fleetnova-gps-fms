@@ -801,15 +801,6 @@ button, input, select, textarea {
 }
 
 @media (max-width: 992px) {
-  .sidebar {
-    position: fixed;
-    left: -280px;
-    top: 0;
-    bottom: 0;
-  }
-  .sidebar.open {
-    left: 0;
-  }
   .page-body {
     padding: 1.25rem 1rem;
   }
@@ -819,6 +810,11 @@ button, input, select, textarea {
   .grid-cols-3, .grid-cols-2 {
     grid-template-columns: 1fr;
   }
+  /* children that span 2 columns would create a hidden second column and widen the page */
+  .grid-cols-3 > *, .grid-cols-2 > * {
+    grid-column: auto !important;
+    min-width: 0;
+  }
   .floating-chat-drawer {
     width: calc(100vw - 32px);
     right: 16px;
@@ -826,7 +822,254 @@ button, input, select, textarea {
   }
 }
 
+/* ==========================================================================
+   Phones and tablets: installable web app layout
+   - 821-1100 px (tablets in landscape): the menu shrinks to an icon rail
+   - up to 820 px (phones, tablets in portrait): bottom tab bar + slide-in menu drawer,
+     notch / home-indicator safe areas, 44 px touch targets, 16 px inputs (no iOS zoom),
+     modals as bottom sheets
+   ========================================================================== */
+.bottom-nav,
+.install-app {
+  display: none;
+}
+.mobile-menu-btn {
+  display: none !important;
+}
+
+.install-app {
+  margin-bottom: 0.75rem;
+}
+.install-app-btn {
+  width: 100%;
+  justify-content: center;
+}
+.install-app-help {
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  display: flex;
+  gap: 0.4rem;
+  align-items: flex-start;
+}
+
+@media (min-width: 821px) and (max-width: 1100px) {
+  .sidebar {
+    width: var(--sidebar-collapsed-width);
+  }
+  .sidebar-header,
+  .sidebar-org,
+  .nav-section-title,
+  .nav-link-item span,
+  .user-snippet-card > div:nth-child(2),
+  .install-app-btn {
+    display: none;
+  }
+  .nav-link-item {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .sidebar-nav {
+    padding-top: 0.75rem;
+    overflow-y: auto;
+  }
+  .sidebar-footer {
+    padding: 0.75rem 0.4rem;
+  }
+  .user-snippet-card {
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.4rem 0;
+  }
+  .install-app {
+    display: block;
+  }
+  .install-app-btn {
+    display: flex;
+    width: 44px;
+    padding: 0;
+    margin: 0 auto;
+  }
+  .install-app-btn::after {
+    content: none;
+  }
+}
+
+@media (max-width: 820px) {
+  html, body {
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* menu drawer (opened by the "More" tab) */
+  .sidebar {
+    position: fixed;
+    left: -300px;
+    top: 0;
+    bottom: 0;
+    height: 100%;
+    width: min(290px, 86vw);
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    transition: left var(--transition-smooth);
+    z-index: 70;
+  }
+  .sidebar.open {
+    left: 0;
+  }
+  .sidebar-nav {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .nav-link-item {
+    min-height: 44px;
+  }
+  .install-app {
+    display: block;
+  }
+
+  .hidden-mobile {
+    display: none !important;
+  }
+
+  .navbar {
+    height: calc(56px + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) max(0.75rem, env(safe-area-inset-right)) 0 max(0.75rem, env(safe-area-inset-left));
+  }
+  .navbar-left {
+    min-width: 0;
+    flex: 1;
+    gap: 0.5rem;
+  }
+  .navbar-right {
+    gap: 0.4rem;
+    flex-shrink: 0;
+  }
+  .navbar-right .role-badge,
+  .navbar-right > .btn {
+    display: none;
+  }
+  .page-header-title {
+    font-size: 1.05rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 46vw;
+  }
+
+  .page-body {
+    padding: 1rem max(0.75rem, env(safe-area-inset-right)) calc(76px + env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+  }
+
+  /* bottom tab bar */
+  .bottom-nav {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 55;
+    background-color: rgba(15, 21, 35, 0.96);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border-subtle);
+    padding: 0.25rem max(0.25rem, env(safe-area-inset-right)) calc(0.25rem + env(safe-area-inset-bottom)) max(0.25rem, env(safe-area-inset-left));
+  }
+  .bottom-nav-item {
+    flex: 1;
+    min-width: 0;
+    min-height: 52px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.15rem;
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 0.65rem;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: var(--radius-md);
+  }
+  .bottom-nav-item span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .bottom-nav-item.active {
+    color: var(--accent-cyan);
+    background: rgba(6, 182, 212, 0.1);
+  }
+
+  /* AI button / drawer sit above the tab bar */
+  .floating-ai-btn {
+    bottom: calc(72px + env(safe-area-inset-bottom));
+    right: 14px;
+    width: 50px;
+    height: 50px;
+  }
+  .floating-chat-drawer {
+    right: 8px;
+    left: 8px;
+    width: auto;
+    bottom: calc(72px + env(safe-area-inset-bottom));
+    height: min(560px, calc(100dvh - 140px));
+  }
+
+  /* forms: 16 px stops iOS Safari zooming into the field, taller touch targets */
+  .form-control,
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+  .form-control {
+    min-height: 44px;
+  }
+  .btn {
+    min-height: 40px;
+  }
+
+  /* modals become bottom sheets */
+  .modal-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .modal-content {
+    max-width: 100%;
+    max-height: 92dvh;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    padding: 1.25rem 1rem calc(1.25rem + env(safe-area-inset-bottom));
+    animation: slideUp 200ms ease-out;
+  }
+
+  /* tables scroll sideways inside their card instead of stretching the page */
+  .table-responsive {
+    -webkit-overflow-scrolling: touch;
+  }
+  .data-table th,
+  .data-table td {
+    padding: 0.7rem 0.75rem;
+    white-space: nowrap;
+  }
+
+  .leaflet-container {
+    touch-action: pan-x pan-y;
+  }
+  .leaflet-control-zoom a {
+    width: 40px;
+    height: 40px;
+    line-height: 40px;
+  }
+}
+
 @media (max-width: 640px) {
+  .status-breakdown-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
   .grid-cols-4 {
     grid-template-columns: 1fr;
   }
