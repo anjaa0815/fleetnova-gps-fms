@@ -56,6 +56,12 @@ const tripSchema = new mongoose.Schema(
       type: String,
       default: 'Cargo Delivery'
     },
+    // What is being hauled (coal, fuel, parcels, passengers...). Free text, picked from a list in the UI.
+    cargoType: {
+      type: String,
+      default: '',
+      maxlength: 60
+    },
     fuelUsed: {
       type: Number,
       default: 0

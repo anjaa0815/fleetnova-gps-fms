@@ -1294,5 +1294,19 @@ export default {
   "🚚 Driver": "🚚 Жолооч",
   "Insurance expires in {n} days.": "Даатгалын хугацаа {n} хоногийн дараа дуусна.",
   "Registration expires in {n} days.": "Улсын бүртгэлийн хугацаа {n} хоногийн дараа дуусна.",
-  "License expires in {n} days.": "Үнэмлэхийн хугацаа {n} хоногийн дараа дуусна."
+  "License expires in {n} days.": "Үнэмлэхийн хугацаа {n} хоногийн дараа дуусна.",
+  "Cargo type": "Ачааны төрөл",
+  "Type the cargo": "Ачааны төрлөө бичнэ үү",
+  "General cargo": "Ерөнхий ачаа",
+  "Coal": "Нүүрс",
+  "Ore & concentrate": "Хүдэр, баяжмал",
+  "Fuel & liquids": "Шатахуун, шингэн",
+  "Food & groceries": "Хүнс, хүнсний бүтээгдэхүүн",
+  "Refrigerated goods": "Хөргөлттэй ачаа",
+  "Construction materials": "Барилгын материал",
+  "Livestock": "Мал амьтан",
+  "Parcels & courier": "Илгээмж, шуудан",
+  "Passengers": "Зорчигч",
+  "Hazardous goods": "Аюултай ачаа",
+  "Cargo type must be text of at most 60 characters": "Ачааны төрөл 60 тэмдэгтээс ихгүй байна"
 };
