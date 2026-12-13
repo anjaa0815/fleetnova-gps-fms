@@ -5,6 +5,7 @@ import { limitsFor, isWithinLimit } from '../config/plans.js';
 import { findMissingRef } from '../utils/refs.js';
 import { registerTraccarDevice, removeTraccarDevice, traccarConfigured } from '../services/traccarClient.js';
 import { commandsSupported } from '../services/deviceCommands.js';
+import { IO_CATALOG, readSensors, validateSensors, rawNumber } from '../gps/sensors.js';
 
 const ONLINE_WINDOW_MS = 5 * 60 * 1000;
 const TELTONIKA_IMEI = /^\d{15}$/;
@@ -36,6 +37,8 @@ export const serializeDevice = (device) => ({
   commandsSupported: commandsSupported(device.protocol),
   lastSeenAt: device.lastSeenAt || null,
   lastPosition: device.lastPosition || null,
+  sensors: device.sensors || [],
+  sensorValues: readSensors(device.sensors, device.lastIo),
   online: isOnline(device),
   // HTTP (OsmAnd) devices authenticate with this key; Teltonika trackers identify by IMEI only
   ...(device.protocol === 'osmand' ? { secret: device.secret } : {}),
@@ -157,6 +160,12 @@ export const updateDevice = async (req, res, next) => {
       }
     }
 
+    if (req.body.sensors !== undefined) {
+      const checked = validateSensors(req.body.sensors);
+      if (!checked.ok) return res.status(400).json({ success: false, message: checked.message });
+      update.sensors = checked.sensors;
+    }
+
     if (req.body.vehicle !== undefined) {
       const vehicle = req.body.vehicle || null;
       if (vehicle) {
@@ -187,5 +196,62 @@ export const deleteDevice = async (req, res, next) => {
     return res.status(200).json({ success: true, message: 'Device deleted successfully' });
   } catch (error) {
     return next(error);
+  }
+};
+
+const DEVICE_DATA_HOURS = 24;
+const DEVICE_DATA_POINTS = 240;
+
+// @desc What the tracker reports: the latest raw IO elements, the configured sensors and a short history
+// @route GET /api/devices/:id/data
+export const getDeviceData = async (req, res, next) => {
+  try {
+    const device = await DataEngine.findById('devices', req.params.id);
+    if (!device) return res.status(404).json({ success: false, message: 'Device not found' });
+
+    const io = device.lastIo || {};
+    const elements = Object.keys(io)
+      .map((id) => ({
+        ioId: Number(id),
+        name: IO_CATALOG[id]?.name || null,
+        unit: IO_CATALOG[id]?.unit || '',
+        raw: io[id],
+        numeric: rawNumber(io[id]) !== null
+      }))
+      .sort((a, b) => a.ioId - b.ioId);
+
+    // history of the configured sensors over the last day (newest 240 reports, oldest first)
+    let history = [];
+    if (device.sensors?.length) {
+      const since = new Date(Date.now() - DEVICE_DATA_HOURS * 3600 * 1000);
+      const rows = await DataEngine.find('positions', { device: device._id, timestamp: { $gte: since } }, { sort: { timestamp: -1 }, limit: DEVICE_DATA_POINTS });
+      history = rows
+        .reverse()
+        .map((p) => {
+          const attrs = p.attributes || {};
+          const ioOf = {};
+          device.sensors.forEach((s) => {
+            ioOf[s.ioId] = attrs[`io${s.ioId}`];
+          });
+          return { t: p.timestamp, values: readSensors(device.sensors, ioOf).map((v) => v.value) };
+        });
+    }
+
+    res.status(200).json({
+      success: true,
+      data: {
+        deviceId: device._id,
+        name: device.name,
+        protocol: device.protocol,
+        lastSeenAt: device.lastSeenAt || null,
+        reportedAt: device.lastPosition?.timestamp || null,
+        elements,
+        sensors: device.sensors || [],
+        sensorValues: readSensors(device.sensors, io),
+        history
+      }
+    });
+  } catch (error) {
+    next(error);
   }
 };

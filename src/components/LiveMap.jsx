@@ -152,6 +152,9 @@ export default function LiveMap({ vehicles = [] }) {
                     {p.ignition !== null && p.ignition !== undefined && (
                       <p><b>{tr('Ignition:')}</b> {p.ignition ? tr('On') : tr('Off')}</p>
                     )}
+                    {(p.sensors || []).filter((x) => x.value !== null).map((x) => (
+                      <p key={x.ioId}><b>{x.name}:</b> {x.value} {x.unit}</p>
+                    ))}
                     <p><b>{tr('Last update:')}</b> {p.timestamp ? new Date(p.timestamp).toLocaleString() : '—'}</p>
                     <p><b>{tr('Status:')}</b> <span className={p.online ? 'text-emerald-600 font-semibold' : 'text-slate-500 font-semibold'}>{p.online ? tr('Online') : tr('Offline')}</span></p>
                   </div>

@@ -148,6 +148,7 @@ export async function ingestRecords(device, records) {
         ignition: position.ignition,
         timestamp: position.timestamp
       };
+      update.lastIo = newest.io && Object.keys(newest.io).length ? Object.fromEntries(Object.entries(newest.io).slice(0, MAX_ATTRIBUTES)) : null;
     }
     // Geofence / speed alerts for the new live records. A failure here must never lose the positions.
     if (accepted.length) {
