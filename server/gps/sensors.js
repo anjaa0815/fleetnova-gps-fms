@@ -48,6 +48,9 @@ export const rawNumber = (v) => {
 export function applySensor(sensor, raw) {
   const x = rawNumber(raw);
   if (x === null) return null;
+  // outside the valid range the reading is a fault (wire cut, sensor unplugged, short circuit): no value
+  if (finite(sensor.validMin) && x < sensor.validMin) return null;
+  if (finite(sensor.validMax) && x > sensor.validMax) return null;
   const pts = Array.isArray(sensor.points) ? sensor.points : [];
   if (pts.length >= 2) {
     const sorted = [...pts].sort((a, b) => a.raw - b.raw);
@@ -98,6 +101,11 @@ export function validateSensors(input) {
     const multiplier = item.multiplier === undefined || item.multiplier === '' ? 1 : Number(item.multiplier);
     const offset = item.offset === undefined || item.offset === '' ? 0 : Number(item.offset);
     if (!finite(multiplier) || !finite(offset)) return { ok: false, message: 'Multiplier and offset must be numbers' };
+    const limit = (v) => (v === undefined || v === null || v === '' ? null : Number(v));
+    const validMin = limit(item.validMin);
+    const validMax = limit(item.validMax);
+    if ((validMin !== null && !finite(validMin)) || (validMax !== null && !finite(validMax))) return { ok: false, message: 'Valid range must be numbers' };
+    if (validMin !== null && validMax !== null && validMin >= validMax) return { ok: false, message: 'Valid range: the lowest value must be below the highest' };
     const rawPoints = item.points ?? [];
     if (!Array.isArray(rawPoints) || rawPoints.length > MAX_POINTS) return { ok: false, message: `At most ${MAX_POINTS} calibration points` };
     const points = [];
@@ -112,7 +120,7 @@ export function validateSensors(input) {
       if (points[i].raw === points[i - 1].raw) return { ok: false, message: 'Calibration points need different raw values' };
     }
     if (points.length === 1) return { ok: false, message: 'Calibration needs at least 2 points' };
-    sensors.push({ ioId, name, unit, kind, multiplier, offset, points });
+    sensors.push({ ioId, name, unit, kind, multiplier, offset, validMin, validMax, points });
   }
   return { ok: true, sensors };
 }

@@ -19,7 +19,32 @@ const textToPoints = (text) =>
       return { raw: Number(raw), value: Number(value) };
     });
 
+// Script of other tracking systems: "0:1.00#null,1.00:4.94#0:64,4.94:15.00#null" = between 1.00 and 4.94 V the level
+// runs linearly 0..64, outside that range the reading is invalid. Volts are converted to millivolts (x1000).
+export function parseVoltScript(text) {
+  const parts = String(text || '').trim().split(',').map((x) => x.trim()).filter(Boolean);
+  if (!parts.length) return null;
+  const points = [];
+  let validMin = null;
+  let validMax = null;
+  for (const part of parts) {
+    const m = part.match(/^(-?[\d.]+):(-?[\d.]+)#(null|(-?[\d.]+):(-?[\d.]+))$/i);
+    if (!m) return null;
+    if (m[3].toLowerCase() === 'null') continue;
+    const from = Math.round(Number(m[1]) * 1000);
+    const to = Math.round(Number(m[2]) * 1000);
+    if (validMin === null) validMin = from;
+    validMax = to;
+    points.push({ raw: from, value: Number(m[4]) }, { raw: to, value: Number(m[5]) });
+  }
+  if (!points.length) return null;
+  const unique = points.filter((p, i) => !points.slice(0, i).some((q) => q.raw === p.raw));
+  return { validMin, validMax, points: unique };
+}
+
 const toForm = (s) => ({
+  validMin: s.validMin ?? '',
+  validMax: s.validMax ?? '',
   ioId: String(s.ioId),
   name: s.name,
   unit: s.unit || '',
@@ -59,6 +84,7 @@ export default function DeviceDataModal({ device, onClose, onSaved }) {
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [scriptText, setScriptText] = useState({}); // import box per sensor
 
   const load = useCallback(async () => {
     try {
@@ -81,7 +107,7 @@ export default function DeviceDataModal({ device, onClose, onSaved }) {
   const addSensor = (el) =>
     setForms((f) => [
       ...f,
-      { ioId: el ? String(el.ioId) : '', name: el?.name ? tr(el.name) : '', unit: '', kind: 'value', multiplier: '1', offset: '0', pointsText: '' }
+      { ioId: el ? String(el.ioId) : '', name: el?.name ? tr(el.name) : '', unit: '', kind: 'value', multiplier: '1', offset: '0', pointsText: '', validMin: '', validMax: '' }
     ]);
   const removeSensor = (i) => setForms((f) => f.filter((_, idx) => idx !== i));
 
@@ -97,6 +123,8 @@ export default function DeviceDataModal({ device, onClose, onSaved }) {
         kind: f.kind,
         multiplier: f.multiplier,
         offset: f.offset,
+        validMin: f.validMin,
+        validMax: f.validMax,
         points: textToPoints(f.pointsText)
       }));
       await deviceApi.update(device._id, { sensors });
@@ -246,6 +274,46 @@ export default function DeviceDataModal({ device, onClose, onSaved }) {
                     />
                     <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
                       {tr('With 2 or more points the value is interpolated between them (for example sensor millivolts = litres in the tank). Without a table: value = raw × multiplier + offset.')}
+                    </span>
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '0.6rem' }}>
+                    <div className="form-group">
+                      <label className="form-label">{tr('Valid from (raw)')}</label>
+                      <input className="form-control" type="number" step="any" value={f.validMin} onChange={(e) => update(i, { validMin: e.target.value })} />
+                    </div>
+                    <div className="form-group">
+                      <label className="form-label">{tr('Valid up to (raw)')}</label>
+                      <input className="form-control" type="number" step="any" value={f.validMax} onChange={(e) => update(i, { validMax: e.target.value })} />
+                    </div>
+                  </div>
+                  <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', display: 'block', marginBottom: '0.6rem' }}>
+                    {tr('Readings outside the valid range (sensor unplugged, wire cut) give no value. Leave empty for no limit.')}
+                  </span>
+
+                  <div className="form-group">
+                    <label className="form-label">{tr('Import a script from another system (volts)')}</label>
+                    <div style={{ display: 'flex', gap: '0.5rem' }}>
+                      <input
+                        className="form-control"
+                        placeholder="0:1.00#null,1.00:4.94#0:64,4.94:15.00#null"
+                        value={scriptText[i] || ''}
+                        onChange={(e) => setScriptText((t) => ({ ...t, [i]: e.target.value }))}
+                      />
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        onClick={() => {
+                          const r = parseVoltScript(scriptText[i]);
+                          if (!r) return setError(tr('The script could not be read. Expected for example 0:1.00#null,1.00:4.94#0:64,4.94:15.00#null'));
+                          setError(null);
+                          update(i, { validMin: String(r.validMin), validMax: String(r.validMax), pointsText: pointsToText(r.points), multiplier: '1', offset: '0' });
+                        }}
+                      >
+                        {tr('Import')}
+                      </button>
+                    </div>
+                    <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                      {tr('Volts are converted to millivolts (the tracker reports millivolts).')}
                     </span>
                   </div>
                   {idx >= 0 && <Sparkline history={data.history} index={idx} />}
