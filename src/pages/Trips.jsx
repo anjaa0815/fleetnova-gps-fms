@@ -54,6 +54,22 @@ function TripMap({ trip }) {
   );
 }
 
+// What a trip can carry; "Other" lets the dispatcher type their own. Strings are translation keys.
+const CARGO_TYPES = [
+  'General cargo',
+  'Coal',
+  'Ore & concentrate',
+  'Fuel & liquids',
+  'Food & groceries',
+  'Refrigerated goods',
+  'Construction materials',
+  'Livestock',
+  'Parcels & courier',
+  'Passengers',
+  'Hazardous goods',
+  'Other'
+];
+
 export default function Trips() {
   const { tr } = useT();
   const { user, role } = useAuth();
@@ -91,6 +107,7 @@ export default function Trips() {
     expectedEndDate: new Date(Date.now() + 2 * 86400000).toISOString().split('T')[0] + 'T18:00',
     distance: 100,
     purpose: 'Commercial Cargo Freight',
+    cargoType: 'General cargo',
     tripExpense: 0,
     notes: ''
   };
@@ -225,6 +242,7 @@ export default function Trips() {
         <div>
           <strong style={{ color: 'var(--text-primary)' }}>{t.tripId}</strong>
           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{tr(t.purpose)}</div>
+          {t.cargoType && <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{tr("Cargo type")}: {tr(t.cargoType)}</div>}
         </div>
       )
     },
@@ -527,6 +545,27 @@ export default function Trips() {
           </div>
 
           <div className="grid-cols-2" style={{ gap: '0.75rem' }}>
+            <div className="form-group">
+              <label className="form-label">{tr("Cargo type")}</label>
+              <select
+                className="form-control"
+                value={CARGO_TYPES.includes(formData.cargoType) ? formData.cargoType : 'Other'}
+                onChange={(e) => setFormData({ ...formData, cargoType: e.target.value === 'Other' ? ' ' : e.target.value })}
+              >
+                {CARGO_TYPES.map((c) => <option key={c} value={c}>{tr(c)}</option>)}
+              </select>
+              {!CARGO_TYPES.includes(formData.cargoType) && (
+                <input
+                  type="text"
+                  className="form-control"
+                  style={{ marginTop: '0.4rem' }}
+                  maxLength={60}
+                  placeholder={tr("Type the cargo")}
+                  value={formData.cargoType.trimStart()}
+                  onChange={(e) => setFormData({ ...formData, cargoType: e.target.value || ' ' })}
+                />
+              )}
+            </div>
             <div className="form-group">
               <label className="form-label">{tr("Trip Cargo Purpose")}</label>
               <input

@@ -112,9 +112,13 @@ export const createTrip = async (req, res, next) => {
       expectedEndDate,
       distance,
       purpose = 'Cargo Delivery',
+      cargoType = '',
       tripExpense = 0,
       notes = ''
     } = req.body;
+    if (typeof cargoType !== 'string' || cargoType.trim().length > 60) {
+      return res.status(400).json({ success: false, message: 'Cargo type must be text of at most 60 characters' });
+    }
     const from = readPoint(req.body.sourcePoint, 'origin');
     const to = readPoint(req.body.destinationPoint, 'destination');
     if (from.error || to.error) return res.status(400).json({ success: false, message: from.error || to.error });
@@ -193,6 +197,7 @@ export const createTrip = async (req, res, next) => {
       expectedEndDate: new Date(expectedEndDate),
       distance: Number(distance) || 0,
       purpose: purpose.trim(),
+      cargoType: cargoType.trim(),
       fuelUsed: 0,
       tripExpense: Number(tripExpense) || 0,
       status: 'Scheduled',
@@ -369,6 +374,12 @@ export const updateTrip = async (req, res, next) => {
     if (missing) return res.status(404).json({ success: false, message: `${missing} not found` });
 
     const body = { ...req.body };
+    if (body.cargoType !== undefined) {
+      if (typeof body.cargoType !== 'string' || body.cargoType.trim().length > 60) {
+        return res.status(400).json({ success: false, message: 'Cargo type must be text of at most 60 characters' });
+      }
+      body.cargoType = body.cargoType.trim();
+    }
     for (const [field, what] of [['sourcePoint', 'origin'], ['destinationPoint', 'destination']]) {
       if (body[field] === undefined) continue;
       const point = readPoint(body[field], what);

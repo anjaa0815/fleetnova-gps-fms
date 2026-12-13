@@ -204,16 +204,25 @@ test('a trip keeps the places picked on the map, and refuses nonsense coordinate
   }
   assert.equal((await api('POST', '/trips', { ...base, destinationPoint: { lat: 100, lng: 1 } })).status, 400);
 
-  const made = await api('POST', '/trips', { ...base, sourcePoint: { lat: '47.9186', lng: 106.9177 }, destinationPoint: { lat: 49.4867, lng: 105.9228 } });
+  const made = await api('POST', '/trips', { ...base, cargoType: '  Coal ', sourcePoint: { lat: '47.9186', lng: 106.9177 }, destinationPoint: { lat: 49.4867, lng: 105.9228 } });
   assert.equal(made.status, 201, JSON.stringify(made.body));
   const got = (await api('GET', `/trips/${made.body.data._id}`)).body.data;
   assert.deepEqual({ ...got.sourcePoint }, { lat: 47.9186, lng: 106.9177 });
+  assert.equal(got.cargoType, 'Coal', 'cargo type is kept, trimmed');
   assert.deepEqual({ ...got.destinationPoint }, { lat: 49.4867, lng: 105.9228 });
 
   // the place name stays the source of truth: a trip without points is still fine
   const plain = await api('POST', '/trips', { ...base, vehicleId: (await newVehicle('MAP 2'))._id, driverId: (await newDriver(32))._id });
   assert.equal(plain.status, 201);
   assert.equal((await api('GET', `/trips/${plain.body.data._id}`)).body.data.sourcePoint ?? null, null);
+  // trips made without a cargo type (older clients) still work
+  assert.equal((await api('GET', `/trips/${plain.body.data._id}`)).body.data.cargoType || '', '');
+
+  // cargo type: text up to 60 characters, editable
+  assert.equal((await api('POST', '/trips', { ...base, vehicleId: v._id, cargoType: 'x'.repeat(61) })).status, 400);
+  assert.equal((await api('PUT', `/trips/${made.body.data._id}`, { cargoType: { a: 1 } })).status, 400);
+  assert.equal((await api('PUT', `/trips/${made.body.data._id}`, { cargoType: 'Fuel & liquids' })).status, 200);
+  assert.equal((await api('GET', `/trips/${made.body.data._id}`)).body.data.cargoType, 'Fuel & liquids');
 
   // editing: a point can be replaced or cleared, nonsense is refused
   assert.equal((await api('PUT', `/trips/${made.body.data._id}`, { sourcePoint: { lat: 500, lng: 1 } })).status, 400);
