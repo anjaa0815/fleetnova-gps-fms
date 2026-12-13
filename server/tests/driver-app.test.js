@@ -110,3 +110,73 @@ test('driver app: a driver sees and runs only their own trips and nothing else o
   assert.equal(after.activeTrip, null);
   assert.deepEqual(after.recentTrips.map((t) => t.destination), ['Darkhan']);
 });
+
+test('driver phone as tracker, and SOS to the managers', async () => {
+  const { token } = (await api('POST', '/auth/register', { body: { organizationName: 'Sos LLC', name: 'Boss', email: 'boss@sos.example', password: 'password123' } })).body.data;
+  const mkVehicle = async (plate) => (await api('POST', '/vehicles', { token, body: { registrationNumber: plate, vehicleType: 'Truck', brand: 'T', model: 'T1', fuelType: 'Diesel' } })).body.data;
+  const mkDriver = async (name, email, n) => (await api('POST', '/drivers', { token, body: { name, email, phone: `9911${n}`, licenseNumber: `LIC-S${n}`, licenseExpiry: '2030-01-01' } })).body.data;
+  const hour = (n) => new Date(Date.now() + n * 3600000).toISOString();
+  const login = async (email) => {
+    await api('POST', '/auth/users', { token, body: { name: email, email, password: 'password123', role: 'driver' } });
+    return (await api('POST', '/auth/login', { body: { email, password: 'password123' } })).body.data.token;
+  };
+
+  const vPhone = await mkVehicle('SOS 1'); const vTracker = await mkVehicle('SOS 2');
+  const dA = await mkDriver('Phone Driver', 'a@sos.example', 1); const dB = await mkDriver('Tracker Driver', 'b@sos.example', 2);
+  const phoneDev = (await api('POST', '/devices', { token, body: { name: 'Phone', imei: 'phone-sos-0001', protocol: 'osmand', vehicle: vPhone._id } })).body.data;
+  assert.ok(phoneDev, 'osmand device registered');
+  assert.equal((await api('POST', '/devices', { token, body: { name: 'Box', imei: '356307042990001', vehicle: vTracker._id } })).status, 201);
+  const tA = (await api('POST', '/trips', { token, body: { vehicleId: vPhone._id, driverId: dA._id, source: 'UB', destination: 'Darkhan', startDate: hour(1), expectedEndDate: hour(5), distance: 100 } })).body.data;
+  const tB = (await api('POST', '/trips', { token, body: { vehicleId: vTracker._id, driverId: dB._id, source: 'UB', destination: 'Erdenet', startDate: hour(1), expectedEndDate: hour(5), distance: 100 } })).body.data;
+  const a = await login('a@sos.example');
+  const b = await login('b@sos.example');
+  const pt = (lat, lng, extra = {}) => ({ lat, lng, speed: 10, heading: 90, accuracy: 12, timestamp: Date.now(), ...extra });
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  // the phone is the tracker only while the trip runs, and only for a vehicle whose device is a phone one
+  assert.equal((await api('GET', '/driver-app/home', { token: a })).body.data.phoneTracking, true);
+  assert.equal((await api('GET', '/driver-app/home', { token: b })).body.data.phoneTracking, false);
+  assert.equal((await api('POST', '/driver-app/location', { token: a, body: { points: [pt(47.9, 106.9)] } })).body.reason, 'no_active_trip');
+  assert.equal((await api('PUT', `/trips/${tA._id}/start`, { token: a })).status, 200);
+  assert.equal((await api('PUT', `/trips/${tB._id}/start`, { token: b })).status, 200);
+  await wait(2100);
+
+  assert.equal((await api('POST', '/driver-app/location', { token: a, body: { points: [] } })).status, 400);
+  const sent = await api('POST', '/driver-app/location', { token: a, body: { points: [pt(47.91, 106.91), pt(47.92, 106.92, { timestamp: Date.now() + 1000 }), pt(10, 10, { accuracy: 900, timestamp: Date.now() + 2000 })] } });
+  assert.equal(sent.body.accepted, 2, 'the rough fix is dropped');
+  assert.equal((await api('POST', '/driver-app/location', { token: a, body: { points: [pt(47.93, 106.93)] } })).status, 429, 'not faster than every 2 s');
+  const live = (await api('GET', '/tracking/live', { token })).body.data.find((d) => d.vehicle?.registrationNumber === 'SOS 1');
+  assert.ok(live && Math.abs(live.lat - 47.92) < 0.001, 'the phone position is the vehicle position');
+  assert.equal(Math.round(live.speed), 36, 'm/s become km/h');
+  assert.equal((await api('POST', '/driver-app/location', { token: b, body: { points: [pt(47.5, 107.5)] } })).body.reason, 'vehicle_has_tracker');
+  assert.equal((await api('POST', '/driver-app/location', { token, body: { points: [pt(1, 1)] } })).status, 403, 'managers do not post phone positions');
+
+  // SOS: stored, queued by e-mail to the administrator whatever the opt-ins, located, not doubled, cancellable
+  assert.equal((await api('POST', '/driver-app/sos', { token, body: { kind: 'accident' } })).status, 403);
+  const sos = await api('POST', '/driver-app/sos', { token: a, body: { kind: 'accident', note: 'Rolled over\nnear Darkhan', lat: 47.95, lng: 106.95 } });
+  assert.equal(sos.status, 201, JSON.stringify(sos.body));
+  assert.equal(sos.body.data.located, true);
+  assert.equal((await api('POST', '/driver-app/sos', { token: a, body: { kind: 'accident' } })).body.duplicate, true, 'a second press does not alarm again');
+
+  const notifs = (await api('GET', '/notifications', { token })).body.data.filter((n) => n.type === 'sos');
+  assert.equal(notifs.length, 1);
+  assert.match(notifs[0].message, /Phone Driver \(SOS 1\)/);
+  assert.match(notifs[0].message, /Rolled over near Darkhan/);
+  assert.equal(notifs[0].params.lat, 47.95);
+  assert.equal((await api('GET', '/notifications/sos', { token })).body.data.length, 1, 'the banner shows it');
+
+  const log = (await api('GET', '/delivery/log', { token })).body;
+  const rows = (log.data || log.deliveries || []).filter((d) => d.type === 'sos');
+  assert.ok(rows.some((d) => d.channel === 'email' && d.status === 'queued' && /^bo\*+@sos\.example$/.test(d.to)), JSON.stringify(rows));
+  assert.ok(rows.some((d) => d.channel === 'sms'), 'SMS is tried too (skipped here: the boss has no phone number)');
+
+  // a driver cannot cancel another driver's SOS; the owner can, once
+  assert.equal((await api('POST', '/driver-app/sos/cancel', { token: b, body: { id: notifs[0]._id } })).status, 404);
+  assert.equal((await api('POST', '/driver-app/sos/cancel', { token: a, body: { id: notifs[0]._id } })).status, 200);
+  assert.equal((await api('POST', '/driver-app/sos/cancel', { token: a, body: { id: notifs[0]._id } })).body.duplicate, true);
+  assert.equal((await api('GET', '/notifications/sos', { token })).body.data.length, 0, 'a cancelled SOS leaves the banner');
+  // after a cancel a new SOS is a new alarm
+  const again = await api('POST', '/driver-app/sos', { token: a, body: { kind: 'bogus-kind' } });
+  assert.equal(again.status, 201);
+  assert.notEqual(again.body.data._id, notifs[0]._id);
+});

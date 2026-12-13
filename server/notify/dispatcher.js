@@ -42,7 +42,9 @@ export function buildMessages(org, notification, lang) {
   }
   lines.push(`${t('Organization')}: ${org.name}`);
   if (process.env.APP_BASE_URL) lines.push(`Hutuch GPS: ${process.env.APP_BASE_URL}`);
-  lines.push('', t('You receive this alert because email alerts are enabled for your account in Hutuch GPS.'));
+  lines.push('', notification.type === 'sos'
+    ? t('You receive this SOS because you are an administrator or fleet manager in Hutuch GPS.')
+    : t('You receive this alert because email alerts are enabled for your account in Hutuch GPS.'));
 
   return {
     subject: oneLine(`[Hutuch GPS] ${title}: ${notification.params?.vehicle || ''}`).slice(0, MAX_SUBJECT),
@@ -55,11 +57,15 @@ export function buildMessages(org, notification, lang) {
 // context. Nothing is sent here: the delivery worker sends and retries.
 export async function enqueueDeliveries({ org, notification }) {
   const settings = deliverySettings(org);
-  if (!settings.types.includes(notification.type)) return [];
-  const channels = ['email', 'sms'].filter((c) => settings[c]);
+  // A driver's SOS is a safety call: it goes to every active administrator and fleet manager by e-mail and SMS,
+  // whatever the organization's alert opt-ins, the people's own channel choices and the plan's daily caps.
+  const urgent = notification.type === 'sos';
+  if (!urgent && !settings.types.includes(notification.type)) return [];
+  const channels = ['email', 'sms'].filter((c) => urgent || settings[c]);
   if (channels.length === 0) return [];
 
-  const users = await DataEngine.find('users', { status: 'active' });
+  const allUsers = await DataEngine.find('users', { status: 'active' });
+  const users = urgent ? allUsers.filter((u) => u.role === 'admin' || u.role === 'fleet_manager') : allUsers;
   const messages = buildMessages(org, notification, settings.language);
   const usage = await deliveryUsage();
   const created = [];
@@ -67,7 +73,7 @@ export async function enqueueDeliveries({ org, notification }) {
   for (const channel of channels) {
     const cap = planCap(org, channel);
     for (const user of users) {
-      if (!user.alertChannels?.[channel]) continue;
+      if (!urgent && !user.alertChannels?.[channel]) continue;
 
       const to = channel === 'email' ? user.email : normalizePhone(user.phone);
       const base = {
@@ -85,7 +91,7 @@ export async function enqueueDeliveries({ org, notification }) {
       let doc;
       if (!to) {
         doc = { ...base, to: user.phone || '-', status: 'skipped', lastError: 'No valid phone number' };
-      } else if (cap >= 0 && usage[channel] >= cap) {
+      } else if (!urgent && cap >= 0 && usage[channel] >= cap) {
         doc = { ...base, status: 'skipped', lastError: 'Daily limit of your plan reached' };
       } else {
         usage[channel] += 1;

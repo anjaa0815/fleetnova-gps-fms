@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Bell, CheckCheck, AlertTriangle, Info, Calendar, ShieldAlert, MapPin } from 'lucide-react';
+import { Bell, CheckCheck, AlertTriangle, Info, Calendar, ShieldAlert, MapPin, Siren } from 'lucide-react';
 import { notificationApi } from '../services/api.js';
 import { useT } from '../i18n/LanguageContext.jsx';
 
@@ -59,6 +59,7 @@ export default function NotificationBell({ onNavigate }) {
 
   const getIcon = (type) => {
     if (type === 'speeding') return <ShieldAlert size={16} color="#fb7185" />;
+    if (type === 'sos') return <Siren size={16} color="#ef4444" />;
     if (type === 'fuel_drain') return <AlertTriangle size={16} color="#f97316" />;
     if (type.startsWith('geofence')) return <MapPin size={16} color="#a78bfa" />;
     if (type.includes('overdue') || type.includes('danger')) return <ShieldAlert size={16} color="#fb7185" />;

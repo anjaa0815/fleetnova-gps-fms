@@ -238,5 +238,8 @@ export const aiApi = {
 
 // The driver's own phone screen
 export const driverAppApi = {
-  home: () => apiRequest('/driver-app/home')
+  home: () => apiRequest('/driver-app/home'),
+  location: (points) => apiRequest('/driver-app/location', 'POST', { points }),
+  sos: (data) => apiRequest('/driver-app/sos', 'POST', data),
+  cancelSos: (id) => apiRequest('/driver-app/sos/cancel', 'POST', { id })
 };
