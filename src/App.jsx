@@ -32,6 +32,7 @@ import ResetPassword from './pages/ResetPassword.jsx';
 import Geofences from './pages/Geofences.jsx';
 import GpsReports from './pages/GpsReports.jsx';
 import Billing from './pages/Billing.jsx';
+import TrackingPublic from './pages/TrackingPublic.jsx';
 import { useT } from './i18n/LanguageContext.jsx';
 import LanguageSwitch from './components/LanguageSwitch.jsx';
 
@@ -273,6 +274,9 @@ function MainApp() {
 }
 
 export default function App() {
+  // The consignee's link: /track/<token> opens without sign-in
+  const trackToken = (window.location.pathname.match(/^\/track\/([A-Za-z0-9_-]{20,80})\/?$/) || [])[1];
+  if (trackToken) return <TrackingPublic token={trackToken} />;
   return (
     <AuthProvider>
       <MainApp />

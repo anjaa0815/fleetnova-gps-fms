@@ -9,6 +9,7 @@ import {
   completeTrip,
   cancelTrip
 } from '../controllers/tripController.js';
+import { createTrackingLink, revokeTrackingLink, sendTrackingLink } from '../controllers/trackingLinkController.js';
 import { protect } from '../middleware/authMiddleware.js';
 import { authorize } from '../middleware/roleMiddleware.js';
 
@@ -22,6 +23,11 @@ router.route('/:id')
   .get(protect, getTripById)
   .put(protect, authorize('admin', 'fleet_manager'), updateTrip)
   .delete(protect, authorize('admin', 'fleet_manager'), deleteTrip);
+
+router.route('/:id/tracking')
+  .post(protect, authorize('admin', 'fleet_manager'), createTrackingLink)
+  .delete(protect, authorize('admin', 'fleet_manager'), revokeTrackingLink);
+router.post('/:id/tracking/send', protect, authorize('admin', 'fleet_manager'), sendTrackingLink);
 
 router.put('/:id/start', protect, startTrip);
 router.put('/:id/complete', protect, completeTrip);
