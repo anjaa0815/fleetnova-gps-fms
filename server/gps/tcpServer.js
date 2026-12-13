@@ -93,7 +93,29 @@ export function createTeltonikaServer() {
   });
 }
 
+// Trackers connect from the internet: cap the connections of the listener and of one address so a flood of
+// idle sockets cannot exhaust the server (a mobile network's shared address still has room: 100 by default).
+const MAX_CONNECTIONS = Number(process.env.GPS_MAX_CONNECTIONS) || 5000;
+const MAX_PER_IP = Number(process.env.GPS_MAX_CONNECTIONS_PER_IP) || 100;
+
+function limitConnections(server) {
+  server.maxConnections = MAX_CONNECTIONS;
+  const perIp = new Map();
+  server.prependListener('connection', (socket) => {
+    const ip = socket.remoteAddress || '';
+    const count = (perIp.get(ip) || 0) + 1;
+    perIp.set(ip, count);
+    socket.once('close', () => {
+      const left = (perIp.get(ip) || 1) - 1;
+      if (left <= 0) perIp.delete(ip);
+      else perIp.set(ip, left);
+    });
+    if (count > MAX_PER_IP) socket.destroy();
+  });
+}
+
 function listen(server, port, label) {
+  limitConnections(server);
   server.on('error', (error) => {
     console.error(`[GPS] ${label} listener failed on port ${port}: ${error.message}`);
   });

@@ -276,3 +276,33 @@ test('fuel drain alert: a notification is created from live tracker data', async
   assert.match(theft[0].message, /THEFT 1/);
   assert.ok(theft[0].params.liters >= 10);
 });
+
+test('security: response headers and the per-address cap of tracker connections', async () => {
+  const res = await fetch(`${BASE}/health`);
+  assert.match(res.headers.get('content-security-policy') || '', /script-src 'self'/);
+  assert.match(res.headers.get('content-security-policy') || '', /frame-ancestors 'none'/);
+  assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(res.headers.get('x-frame-options'), 'DENY');
+  assert.equal(res.headers.get('x-powered-by'), null);
+  assert.equal(res.headers.get('strict-transport-security'), null, 'HSTS only over HTTPS');
+  const https = await fetch(`${BASE}/health`, { headers: { 'X-Forwarded-Proto': 'https' } });
+  assert.equal(https.headers.get('strict-transport-security'), null, 'forwarded headers are not trusted without TRUST_PROXY');
+
+  // 100 idle connections from one address are fine, the 101st is dropped at once
+  const sockets = [];
+  const open = () => new Promise((resolve) => {
+    const s = net.connect(TCP_PORT, '127.0.0.1');
+    sockets.push(s);
+    s.once('connect', () => resolve(s));
+    s.once('error', () => resolve(s));
+  });
+  for (let i = 0; i < 100; i += 1) await open();
+  const extra = await open();
+  const closed = await new Promise((resolve) => {
+    if (extra.destroyed) return resolve(true);
+    extra.once('close', () => resolve(true));
+    setTimeout(() => resolve(false), 2000);
+  });
+  assert.equal(closed, true, 'connection over the per-address cap is dropped');
+  sockets.forEach((s) => s.destroy());
+});
