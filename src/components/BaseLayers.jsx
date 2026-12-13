@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { LayersControl, TileLayer, useMap, useMapEvents } from 'react-leaflet';
+import { LayersControl, LayerGroup, TileLayer, useMap, useMapEvents } from 'react-leaflet';
 import { useT } from '../i18n/LanguageContext.jsx';
 
 const STORAGE_KEY = 'hutuch.baseMap';
@@ -26,6 +26,43 @@ const MAPS = [
     url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
     attribution: 'Map data &copy; OpenStreetMap contributors, SRTM | Style &copy; <a href="https://opentopomap.org">OpenTopoMap</a>',
     maxZoom: 17
+  },
+  {
+    id: 'hybrid',
+    label: 'Satellite with labels',
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    // street and place names drawn over the imagery
+    overlayUrl: 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+    attribution: 'Tiles &copy; Esri, Maxar, Earthstar Geographics',
+    maxZoom: 19
+  },
+  {
+    id: 'voyager',
+    label: 'Detailed streets',
+    url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+    attribution: '&copy; OpenStreetMap contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+    maxZoom: 20
+  },
+  {
+    id: 'esri-street',
+    label: 'Esri streets',
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+    attribution: 'Tiles &copy; Esri, HERE, Garmin, OpenStreetMap contributors',
+    maxZoom: 19
+  },
+  {
+    id: 'esri-topo',
+    label: 'Esri topographic',
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+    attribution: 'Tiles &copy; Esri, HERE, Garmin, USGS, NGA',
+    maxZoom: 19
+  },
+  {
+    id: 'cycle',
+    label: 'Cycling and roads',
+    url: 'https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png',
+    attribution: '<a href="https://www.cyclosm.org">CyclOSM</a> | &copy; OpenStreetMap contributors',
+    maxZoom: 20
   },
   {
     id: 'light',
@@ -71,7 +108,14 @@ export default function BaseLayers() {
       <LayersControl position="topright">
         {MAPS.map((m) => (
           <LayersControl.BaseLayer key={m.id} name={tr(m.label)} checked={m.id === selected}>
-            <TileLayer attribution={m.attribution} url={m.url} maxZoom={m.maxZoom} maxNativeZoom={m.maxZoom} />
+            {m.overlayUrl ? (
+              <LayerGroup>
+                <TileLayer attribution={m.attribution} url={m.url} maxZoom={m.maxZoom} maxNativeZoom={m.maxZoom} />
+                <TileLayer url={m.overlayUrl} maxZoom={m.maxZoom} maxNativeZoom={13} />
+              </LayerGroup>
+            ) : (
+              <TileLayer attribution={m.attribution} url={m.url} maxZoom={m.maxZoom} maxNativeZoom={m.maxZoom} />
+            )}
           </LayersControl.BaseLayer>
         ))}
       </LayersControl>

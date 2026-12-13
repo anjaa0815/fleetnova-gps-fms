@@ -1382,5 +1382,10 @@ export default {
   "Light": "Цайвар",
   "Dark": "Бараан",
   "Full screen": "Дэлгэц дүүрэн",
-  "Exit full screen (Esc)": "Дэлгэцээс гарах (Esc)"
+  "Exit full screen (Esc)": "Дэлгэцээс гарах (Esc)",
+  "Satellite with labels": "Хиймэл дагуул + нэрс",
+  "Detailed streets": "Дэлгэрэнгүй гудамж",
+  "Esri streets": "Esri гудамжны зураг",
+  "Esri topographic": "Esri топограф",
+  "Cycling and roads": "Дугуйн болон замын зураг"
 };
