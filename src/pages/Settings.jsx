@@ -5,6 +5,7 @@ import { authApi, organizationApi } from '../services/api.js';
 import Loading from '../components/Loading.jsx';
 import Modal from '../components/Modal.jsx';
 import AlertDeliveryCard from '../components/AlertDeliveryCard.jsx';
+import AutoReportCard from '../components/AutoReportCard.jsx';
 import { useT } from '../i18n/LanguageContext.jsx';
 
 export default function Settings() {
@@ -265,6 +266,7 @@ export default function Settings() {
       )}
 
       {isAdmin && <AlertDeliveryCard />}
+      {isAdmin && <AutoReportCard />}
 
       {/* Organization Parameters */}
       <div className="card">

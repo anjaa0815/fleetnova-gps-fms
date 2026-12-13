@@ -133,7 +133,8 @@ export const trackingApi = {
 // Organization (tenant) API
 export const organizationApi = {
   get: () => apiRequest('/organization'),
-  update: (data) => apiRequest('/organization', 'PUT', data)
+  update: (data) => apiRequest('/organization', 'PUT', data),
+  sendTestReport: () => apiRequest('/organization/report/test', 'POST')
 };
 
 // Platform administration API (super admin only)

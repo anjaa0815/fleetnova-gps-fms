@@ -18,6 +18,19 @@ const PRESETS = [
   { id: '30d', label: 'Last 30 days', days: 29 }
 ];
 
+const GRADE_COLORS = { A: '#10b981', B: '#38bdf8', C: '#f59e0b', D: '#f43f5e' };
+
+function ScoreBadge({ score, grade }) {
+  if (score === null || score === undefined) return <span style={{ color: 'var(--text-muted)' }}>—</span>;
+  const color = GRADE_COLORS[grade] || 'var(--text-muted)';
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontWeight: 700 }}>
+      <span style={{ minWidth: '1.6rem', textAlign: 'center', padding: '0.1rem 0.4rem', borderRadius: '999px', backgroundColor: `${color}26`, color, fontSize: '0.8rem' }}>{grade}</span>
+      {score}
+    </span>
+  );
+}
+
 const panel = { padding: '1rem', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--radius-md)' };
 
 export default function GpsReports() {
@@ -117,6 +130,9 @@ export default function GpsReports() {
               <button className="btn btn-secondary btn-sm" onClick={() => download('stops')}><Download size={14} /> {tr('Stops CSV')}</button>
             </>
           )}
+          {!vehicleId && (
+            <button className="btn btn-secondary btn-sm" onClick={() => download('drivers')}><Download size={14} /> {tr('Drivers CSV')}</button>
+          )}
           <button className="btn btn-secondary btn-sm" onClick={() => window.print()}><Printer size={14} /> {tr('Print')}</button>
           <button className="btn btn-primary btn-sm" onClick={() => download('vehicles')}><Download size={14} /> {tr('Export CSV')}</button>
         </div>
@@ -161,6 +177,16 @@ export default function GpsReports() {
               {card(tr('Stopped'), duration(summary.stopMin), `${tr('Idling')}: ${duration(summary.idleMin)}`)}
               {card(tr('Max speed'), `${summary.maxSpeed} ${tr('km/h')}`)}
               {card(tr('Speeding alerts'), summary.speedingAlerts, `${tr('Geofence alerts')}: ${summary.geofenceAlerts}`)}
+              {card(
+                tr('Driving score'),
+                summary.avgScore === null ? '—' : <ScoreBadge score={summary.avgScore} grade={summary.avgGrade} />,
+                tr('Harsh braking: {brake}, harsh acceleration: {accel}', { brake: summary.harshBrake, accel: summary.harshAccel })
+              )}
+              {card(
+                tr('Idling'),
+                `${summary.idlePercent}%`,
+                `${tr('about {liters} litres of fuel', { liters: summary.idleFuelLiters })}${summary.idleFuelCost ? ` · ${summary.idleFuelCost.toLocaleString()} ₮` : ''}`
+              )}
               {card(tr('Fuel purchased'), `${summary.fuelLiters} L`, summary.kmPerLiter ? `${summary.kmPerLiter} ${tr('km/L')}` : '—')}
             </div>
 
@@ -239,6 +265,40 @@ export default function GpsReports() {
                 </div>
               </>
             ) : (
+              <>
+              {data.drivers?.length > 0 && (
+                <div className="card">
+                  <h3 className="card-title" style={{ marginBottom: '1rem' }}>{tr('Driver scores')} ({data.drivers.length})</h3>
+                  <div className="table-responsive">
+                    <table className="data-table">
+                      <thead>
+                        <tr>
+                          <th>{tr('Driver')}</th><th>{tr('Vehicle')}</th><th>{tr('Distance')}</th><th>{tr('Driving time')}</th><th>{tr('Idling %')}</th>
+                          <th>{tr('Speeding')}</th><th>{tr('Harsh braking')}</th><th>{tr('Harsh acceleration')}</th><th>{tr('Score')}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {data.drivers.map((d) => (
+                          <tr key={d.driverId || 'none'}>
+                            <td><strong>{d.name || tr('Driver not assigned')}</strong></td>
+                            <td>{d.vehicles.join(', ')}</td>
+                            <td>{d.distanceKm} {tr('km')}</td>
+                            <td>{duration(d.drivingMin)}</td>
+                            <td>{d.idlePercent}%</td>
+                            <td>{duration(d.speedingMin)}</td>
+                            <td>{d.harshBrake}</td>
+                            <td>{d.harshAccel}</td>
+                            <td><ScoreBadge score={d.score} grade={d.grade} /></td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <p className="no-print" style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.75rem' }}>
+                    {tr('Score: 100 minus penalties for time over the speed limit, harsh braking and acceleration, and idling. Shown from 5 km of driving. A driver is the one on the trip at that time, else the vehicle’s assigned driver. Speeding needs the speed limit set in Settings.')}
+                  </p>
+                </div>
+              )}
               <div className="card">
                 <h3 className="card-title" style={{ marginBottom: '1rem' }}>{tr('Vehicles')} ({data.vehicles.length})</h3>
                 <div className="table-responsive">
@@ -246,7 +306,7 @@ export default function GpsReports() {
                     <thead>
                       <tr>
                         <th>{tr('Vehicle')}</th><th>{tr('Distance')}</th><th>{tr('Trips')}</th><th>{tr('Driving time')}</th>
-                        <th>{tr('Stopped')}</th><th>{tr('Idling')}</th><th>{tr('Max speed')}</th><th>{tr('Speeding alerts')}</th><th>{tr('Fuel purchased')}</th>
+                        <th>{tr('Stopped')}</th><th>{tr('Idling')}</th><th>{tr('Idling %')}</th><th>{tr('Max speed')}</th><th>{tr('Speeding alerts')}</th><th>{tr('Score')}</th><th>{tr('Fuel purchased')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -258,8 +318,10 @@ export default function GpsReports() {
                           <td>{duration(v.drivingMin)}</td>
                           <td>{duration(v.stopMin)}</td>
                           <td>{duration(v.idleMin)}</td>
+                          <td>{v.idlePercent}%</td>
                           <td>{v.maxSpeed} {tr('km/h')}</td>
                           <td>{v.speedingAlerts}</td>
+                          <td><ScoreBadge score={v.score} grade={v.grade} /></td>
                           <td>{v.fuelLiters} L{v.kmPerLiter ? ` · ${v.kmPerLiter} ${tr('km/L')}` : ''}</td>
                         </tr>
                       ))}
@@ -270,6 +332,7 @@ export default function GpsReports() {
                   {tr('Click a vehicle to see its trips and stops. Vehicles without a tracker show no distance.')}
                 </p>
               </div>
+              </>
             )}
           </>
         )

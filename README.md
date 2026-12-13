@@ -241,6 +241,15 @@ impossible jumps (over 250 km/h) and GPS drift while parked are ignored; trips u
 split in the `ALERT_TIME_ZONE` time zone (default Asia/Ulaanbaatar). km per litre divides GPS distance by the fuel
 logged in the same period, so it is only meaningful over periods that cover whole refuelling cycles.
 
+Driving behaviour (`server/reports/driving.js`): time over the organization's speed limit (two consecutive readings
+over it), harsh braking / acceleration (speed change of at least 9 / 8 km/h per second between readings no more than
+15 s apart, so trackers reporting every 30 s or slower show none), idling share and an estimated idling fuel use
+(`settings.idleFuelLph`, default 2 l/h). Each vehicle and each driver gets a 0-100 score (100 minus capped penalties
+for speeding, harsh events and idling; none under 5 km). A point belongs to the driver of the trip covering that
+moment, else to the vehicle's assigned driver. The scheduled report (`server/reports/autoReport.js`, settings
+`settings.report`) emails the previous day / week at `REPORT_SEND_HOUR` (default 08:00 local) to the listed
+addresses or to all administrators and fleet managers; "Send a test report" sends one on demand.
+
 GT06 trackers use CRC-ITU framed packets; the parser tolerates fragmented / batched frames, noise, corrupted frames
 (ignored, the tracker re-sends) and unknown message types. GT06 has no "login rejected" reply, so an unknown or
 unregistered tracker is simply disconnected. The ignition state comes from heartbeats and the 0x22 ACC byte.

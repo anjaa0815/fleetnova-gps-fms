@@ -22,6 +22,7 @@ import aiRoutes from './server/routes/aiRoutes.js';
 import deviceRoutes from './server/routes/deviceRoutes.js';
 import deliveryRoutes from './server/routes/deliveryRoutes.js';
 import { startDeliveryWorker } from './server/notify/worker.js';
+import { startReportWorker } from './server/reports/autoReport.js';
 import { startRetentionWorker } from './server/gps/retention.js';
 import { startBillingWorker } from './server/services/billing.js';
 import { startCommandWorker } from './server/services/deviceCommands.js';
@@ -138,6 +139,8 @@ async function startServer() {
   // Email / SMS delivery of alerts (queue worker)
   startDeliveryWorker();
   startRetentionWorker();
+  // Scheduled GPS report emails
+  startReportWorker();
   // Re-checks open QPay invoices and finishes interrupted payments
   startBillingWorker();
   // Delivers commands to trackers that are connected to this process

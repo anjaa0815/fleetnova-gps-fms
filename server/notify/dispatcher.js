@@ -21,7 +21,7 @@ export async function deliveryUsage() {
   return { email, sms };
 }
 
-const planCap = (org, channel) => {
+export const planCap = (org, channel) => {
   const plan = getPlan(org.plan);
   return channel === 'email' ? plan.maxEmailsPerDay : plan.maxSmsPerDay;
 };
