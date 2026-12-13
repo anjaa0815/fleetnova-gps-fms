@@ -382,7 +382,7 @@ export const updateTrip = async (req, res, next) => {
     }
     if (body.autoTrack !== undefined) body.autoTrack = body.autoTrack !== false;
     // the tracking state belongs to the system: people cannot set it
-    for (const internal of ['sourceSeen', 'autoStarted', 'autoCompleted', 'actualStartDate', 'trackingToken', 'consigneeName', 'consigneePhone', 'consigneeEmail']) delete body[internal];
+    for (const internal of ['sourceSeen', 'autoStarted', 'autoCompleted', 'actualStartDate', 'trackingToken', 'consigneeName', 'consigneePhone', 'consigneeEmail', 'weighings']) delete body[internal];
     if (body.cargoType !== undefined) {
       if (typeof body.cargoType !== 'string' || body.cargoType.trim().length > 60) {
         return res.status(400).json({ success: false, message: 'Cargo type must be text of at most 60 characters' });

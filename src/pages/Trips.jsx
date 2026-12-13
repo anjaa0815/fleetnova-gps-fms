@@ -14,7 +14,8 @@ import {
   Clock,
   ArrowRight,
   MapPin,
-  Link2
+  Link2,
+  Scale
 } from 'lucide-react';
 import { MapContainer, TileLayer, Marker, Polyline } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -23,6 +24,8 @@ import LocationPicker, { pinIcon } from '../components/LocationPicker.jsx';
 import DataTable from '../components/DataTable.jsx';
 import Modal from '../components/Modal.jsx';
 import TrackingLinkModal from '../components/TrackingLinkModal.jsx';
+import WeighbridgeModal from '../components/WeighbridgeModal.jsx';
+import { summarizeWeighings, formatKg } from '../utils/weighing.js';
 import { tripApi, vehicleApi, driverApi, geofenceApi } from '../services/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useT } from '../i18n/LanguageContext.jsx';
@@ -90,6 +93,7 @@ export default function Trips() {
 
   // Modals
   const [createModalOpen, setCreateModalOpen] = useState(false);
+  const [weighTrip, setWeighTrip] = useState(null); // trip whose weighbridge records are being edited
   const [linkTrip, setLinkTrip] = useState(null); // trip whose consignee link is being managed
   const [completeModalOpen, setCompleteModalOpen] = useState(false);
   const [activeTripToComplete, setActiveTripToComplete] = useState(null);
@@ -251,6 +255,9 @@ export default function Trips() {
           <strong style={{ color: 'var(--text-primary)' }}>{t.tripId}</strong>
           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{tr(t.purpose)}</div>
           {t.cargoType && <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{tr("Cargo type")}: {tr(t.cargoType)}</div>}
+          {summarizeWeighings(t.weighings).netKg !== null && (
+            <div style={{ fontSize: '0.75rem', color: 'var(--accent-cyan)' }}>⚖ {tr('Net cargo')}: {formatKg(summarizeWeighings(t.weighings).netKg, { kg: tr('kg'), t: tr('t') })}</div>
+          )}
         </div>
       )
     },
@@ -321,6 +328,17 @@ export default function Trips() {
           >
             <Eye size={13} />
           </button>
+
+          {canManage && t.status !== 'Cancelled' && (
+            <button
+              className="btn btn-secondary btn-sm"
+              onClick={() => setWeighTrip(t)}
+              title={tr('Weighbridge')}
+              style={t.weighings && Object.keys(t.weighings).length ? { color: 'var(--accent-cyan)' } : undefined}
+            >
+              <Scale size={13} />
+            </button>
+          )}
 
           {canManage && t.status !== 'Cancelled' && (
             <button
@@ -659,6 +677,7 @@ export default function Trips() {
       </Modal>
 
       {/* Complete Trip Modal */}
+      {weighTrip && <WeighbridgeModal trip={weighTrip} canDelete canSetTime onClose={() => setWeighTrip(null)} onChanged={fetchTrips} />}
       {linkTrip && <TrackingLinkModal trip={linkTrip} onClose={() => setLinkTrip(null)} onChanged={fetchTrips} />}
 
       <Modal

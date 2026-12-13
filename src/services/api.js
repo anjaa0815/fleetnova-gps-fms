@@ -189,6 +189,9 @@ export const tripApi = {
   complete: (id, data) => apiRequest(`/trips/${id}/complete`, 'PUT', data),
   cancel: (id) => apiRequest(`/trips/${id}/cancel`, 'PUT'),
   delete: (id) => apiRequest(`/trips/${id}`, 'DELETE'),
+  // weighbridge: stage is empty | loaded | unloaded
+  setWeighing: (id, stage, data) => apiRequest(`/trips/${id}/weighing/${stage}`, 'PUT', data),
+  clearWeighing: (id, stage) => apiRequest(`/trips/${id}/weighing/${stage}`, 'DELETE'),
   // link for the consignee
   createTrackingLink: (id, data = {}) => apiRequest(`/trips/${id}/tracking`, 'POST', data),
   revokeTrackingLink: (id) => apiRequest(`/trips/${id}/tracking`, 'DELETE'),

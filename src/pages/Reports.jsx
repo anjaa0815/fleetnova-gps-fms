@@ -13,6 +13,7 @@ import {
 import Loading from '../components/Loading.jsx';
 import PrintHeader from '../components/PrintHeader.jsx';
 import { downloadCsv } from '../utils/csv.js';
+import { summarizeWeighings } from '../utils/weighing.js';
 import {
   vehicleApi,
   driverApi,
@@ -30,6 +31,7 @@ const statusBadge = (tr, status) => (
 // One definition per report column: `label` is the column title (also the CSV title unless `csvLabel` is given),
 // `cell` is what the table shows, `csv` is what the CSV file gets (plain text / numbers, so Excel can sum them).
 function reportColumns(type, tr, day) {
+  const weighKg = (v) => (Number.isFinite(Number(v)) && v !== null ? Number(v).toLocaleString(undefined, { maximumFractionDigits: 2 }) : '');
   const iso = (value) => (value ? new Date(value).toISOString().slice(0, 10) : '');
   const rig = (r) => r.vehicle?.registrationNumber || tr('Vehicle');
   const status = { label: tr('Status'), text: (r) => tr(r.status), render: (r) => statusBadge(tr, r.status) };
@@ -43,6 +45,10 @@ function reportColumns(type, tr, day) {
       col(tr('Origin ➔ Destination'), (r) => `${r.source} → ${r.destination}`),
       col(tr('Distance'), (r) => `${r.distance} ${tr('km')}`, { csvLabel: tr('Distance (km)'), csv: (r) => r.distance }),
       col(tr('Start Date'), (r) => day(r.startDate), { csv: (r) => iso(r.startDate) }),
+      col(tr('Empty weight (kg)'), (r) => weighKg(r.weighings?.empty?.weightKg)),
+      col(tr('Loaded weight (kg)'), (r) => weighKg(r.weighings?.loaded?.weightKg)),
+      col(tr('Net cargo (kg)'), (r) => weighKg(summarizeWeighings(r.weighings).netKg), { bold: true }),
+      col(tr('Shortage (kg)'), (r) => weighKg(summarizeWeighings(r.weighings).shortageKg)),
       status
     ].map(normalize);
   }
