@@ -1257,3 +1257,88 @@ button, input, select, textarea {
   z-index: 0;
   isolation: isolate;
 }
+
+/* ==========================================================================
+   Driver app: big, thumb-sized screen for the driver's phone
+   ========================================================================== */
+.driver-home {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  max-width: 640px;
+  margin: 0 auto;
+  width: 100%;
+}
+.driver-section-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-top: 0.4rem;
+}
+.driver-vehicle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+.driver-trip-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.driver-route {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 1.05rem;
+}
+.driver-route > div {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.driver-route-line {
+  width: 2px;
+  height: 14px;
+  margin-left: 7px;
+  background: var(--border-subtle);
+}
+.driver-trip-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+.driver-trip-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.driver-actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.driver-btn {
+  flex: 1;
+  min-height: 52px;
+  font-size: 1rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  text-align: center;
+}
+.driver-hint {
+  width: 100%;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+.driver-error {
+  color: #fb7185;
+  font-size: 0.85rem;
+}
