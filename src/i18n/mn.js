@@ -1454,5 +1454,22 @@ export default {
   "The script could not be read. Expected for example 0:1.00#null,1.00:4.94#0:64,4.94:15.00#null": "Скриптийг уншиж чадсангүй. Жишээ: 0:1.00#null,1.00:4.94#0:64,4.94:15.00#null",
   "Volts are converted to millivolts (the tracker reports millivolts).": "Вольтыг милливольт руу хөрвүүлнэ (трекер милливольтоор илгээдэг).",
   "Valid range must be numbers": "Хүчинтэй муж тоо байх ёстой",
-  "Valid range: the lowest value must be below the highest": "Хүчинтэй муж: доод утга дээд утгаасаа бага байх ёстой"
+  "Valid range: the lowest value must be below the highest": "Хүчинтэй муж: доод утга дээд утгаасаа бага байх ёстой",
+  "Fuel burnt (sensor)": "Шатсан түлш (мэдрэгчээр)",
+  "Refuelled": "Цэнэглэсэн",
+  "Drained": "Алдсан/сорсон",
+  "Fuel level (sensor)": "Түлшний түвшин (мэдрэгч)",
+  "Fuel burnt": "Шатсан түлш",
+  "L/100 km": "л/100 км",
+  "Event": "Үйл явдал",
+  "Level": "Түвшин",
+  "Refuelling": "Түлш цэнэглэлт",
+  "Fuel drain": "Түлш хомсдол (сорсон байж магадгүй)",
+  "Events are changes of at least {liters} {unit} while the vehicle stands.": "Машин зогсож байхад {liters} {unit}-ээс багагүй өөрчлөлт гарвал үйл явдал гэж тооцно.",
+  "Sensor: fuel burnt litres": "Мэдрэгч: шатсан түлш, литр",
+  "Sensor: refuelled litres": "Мэдрэгч: цэнэглэсэн, литр",
+  "Sensor: drained litres": "Мэдрэгч: алдсан/сорсон, литр",
+  "Sensor: litres per 100 km": "Мэдрэгч: литр/100 км",
+  "Fuel by tank sensors ({count} vehicles): burnt {burnt} l, refuelled {refuel} l, drained {drain} l": "Түлшний мэдрэгчээр ({count} машин): шатсан {burnt} л, цэнэглэсэн {refuel} л, алдсан/сорсон {drain} л",
+  "Possible fuel drain": "Түлш сорсон байж болзошгүй"
 };

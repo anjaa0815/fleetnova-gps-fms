@@ -21,6 +21,18 @@ export function renderReportEmail({ org, report, frequency, label, lang }) {
     t('Idling: {time} ({pct}% of the engine-on time), about {liters} litres of fuel', { time: hm(s.idleMin), pct: s.idlePercent, liters: s.idleFuelLiters }) +
       (s.idleFuelCost ? ` (${money(s.idleFuelCost)})` : '')
   );
+  if (s.sensorVehicles > 0) {
+    lines.push(
+      t('Fuel by tank sensors ({count} vehicles): burnt {burnt} l, refuelled {refuel} l, drained {drain} l', {
+        count: s.sensorVehicles, burnt: s.sensorConsumedL, refuel: s.sensorRefuelL, drain: s.sensorDrainL
+      })
+    );
+    const drained = report.rows.filter((r) => r.fuelSensor?.drainCount > 0).sort((a, b) => b.fuelSensor.drainL - a.fuelSensor.drainL).slice(0, 5);
+    if (drained.length > 0) {
+      lines.push(`${t('Possible fuel drain')}:`);
+      drained.forEach((r) => lines.push(`- ${r.registrationNumber}: ${r.fuelSensor.drainL} l (${r.fuelSensor.drainCount}×)`));
+    }
+  }
   if (limit > 0) lines.push(t('Over the speed limit of {limit} km/h: {time}', { limit, time: hm(s.speedingMin) }));
   lines.push(t('Harsh braking: {brake}, harsh acceleration: {accel}', { brake: s.harshBrake, accel: s.harshAccel }));
   if (s.avgScore !== null) lines.push(t('Fleet driving score: {score} ({grade})', { score: s.avgScore, grade: s.avgGrade }));

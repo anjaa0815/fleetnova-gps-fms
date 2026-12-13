@@ -436,7 +436,7 @@ test('GPS report API: totals, trips, stops, fuel, alerts, CSV and access rules',
   assert.equal(driversCsv.length, 2);
   assert.ok(driversCsv[0].startsWith('Driver,Vehicles,Distance km'));
   assert.ok(driversCsv[1].startsWith('Бат,RPT 1,'));
-  assert.ok(csv.split('\r\n')[0].endsWith('Idling %,Idling fuel litres (est.),Speeding min,Harsh braking,Harsh acceleration,Score,Grade'));
+  assert.ok(csv.split('\r\n')[0].endsWith('Idling %,Idling fuel litres (est.),Speeding min,Harsh braking,Harsh acceleration,Score,Grade,Sensor: fuel burnt litres,Sensor: refuelled litres,Sensor: drained litres,Sensor: litres per 100 km'));
 
   // validation, isolation and roles
   assert.equal((await api('GET', '/reports/gps?from=nope', { token: a.token })).status, 400);

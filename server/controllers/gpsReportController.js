@@ -2,6 +2,7 @@ import { DataEngine } from '../models/dataEngine.js';
 import { createAnalyzer, dayKey } from '../reports/gpsAnalysis.js';
 import { createBehaviorTracker, gradeOf, idlePercent, scoreDriving } from '../reports/driving.js';
 import { translate } from '../utils/serverI18n.js';
+import { createFuelTracker, fuelSensorOf } from '../reports/fuelLevel.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MAX_RANGE_MS = 31 * DAY_MS;
@@ -33,6 +34,7 @@ export async function buildGpsReport({ from, to, vehicleId, org }) {
   // analyzer, so memory use depends on the number of trips and stops, not on the number of points.
   // Every point also feeds the analyzer of whoever was driving: the driver of the trip that covers that moment,
   // else the vehicle's assigned driver. That gives each driver their own numbers and score.
+  const fuelLevelByVehicle = new Map();
   const analysisByVehicle = new Map();
   const behaviorByVehicle = new Map();
   const perDriver = new Map(); // driver id ('' = nobody known) -> { analyses: [...], behaviors: [...], vehicles: Set }
@@ -50,16 +52,23 @@ export async function buildGpsReport({ from, to, vehicleId, org }) {
     const perVehicleDrivers = new Map();
     const driverFor = (ts) => intervals.find((i) => ts >= i.from && ts <= i.to)?.driver || assigned;
 
+    // a tank sensor on the vehicle's tracker (kind "fuel") adds the fuel level analysis
+    // eslint-disable-next-line no-await-in-loop
+    const device = await DataEngine.findOne('devices', { vehicle: id });
+    const fuelSensor = fuelSensorOf(device?.sensors);
+    const fuelTracker = fuelSensor ? createFuelTracker({ sensor: fuelSensor }) : null;
+
     const stream = DataEngine.stream(
       'positions',
       { vehicle: id, timestamp: { $gte: from, $lte: to } },
-      { sort: { timestamp: 1 }, select: ['lat', 'lng', 'speed', 'ignition', 'timestamp'] }
+      { sort: { timestamp: 1 }, select: ['lat', 'lng', 'speed', 'ignition', 'timestamp', ...(fuelTracker ? ['attributes'] : [])] }
     );
     // eslint-disable-next-line no-await-in-loop
     for await (const raw of stream) {
       const p = { lat: raw.lat, lng: raw.lng, speed: raw.speed || 0, ignition: raw.ignition, timestamp: new Date(raw.timestamp).getTime() };
       analyzer.push(p);
       tracker.push(p);
+      fuelTracker?.push({ ...p, attributes: raw.attributes });
 
       const who = driverFor(p.timestamp);
       let entry = perVehicleDrivers.get(who);
@@ -72,6 +81,7 @@ export async function buildGpsReport({ from, to, vehicleId, org }) {
     }
     analysisByVehicle.set(id, analyzer.finish());
     behaviorByVehicle.set(id, tracker.finish());
+    if (fuelTracker) fuelLevelByVehicle.set(id, fuelTracker.finish());
 
     for (const [who, entry] of perVehicleDrivers) {
       const slot = perDriver.get(who) || { analyses: [], behaviors: [], vehicles: new Set() };
@@ -106,7 +116,13 @@ export async function buildGpsReport({ from, to, vehicleId, org }) {
     const alertCounts = alertsByVehicle.get(id) || { speeding: 0, geofence: 0 };
     const behavior = behaviorByVehicle.get(id);
     const graded = scoreDriving({ ...analysis, ...behavior });
+    const level = fuelLevelByVehicle.get(id) || null;
     return {
+      // tank sensor: level, refuelling, drain and the litres burnt (null without a sensor / without data)
+      fuelSensor: level ? { sensorName: level.sensorName, unit: level.unit, startL: level.startL, endL: level.endL, refuelL: level.refuelL, refuelCount: level.refuelCount, drainL: level.drainL, drainCount: level.drainCount, consumedL: level.consumedL, thresholdL: level.thresholdL } : null,
+      fuelLevel: level,
+      // litres per 100 km from the sensor (needs some distance to mean anything)
+      sensorLPer100: level && analysis.distanceKm >= 5 ? round((level.consumedL / analysis.distanceKm) * 100, 1) : null,
       vehicleId: id,
       registrationNumber: vehicle.registrationNumber,
       brand: vehicle.brand,
@@ -181,6 +197,11 @@ export async function buildGpsReport({ from, to, vehicleId, org }) {
     speedingMin: round(sum('speedingMin'), 1),
     harshBrake: sum('harshBrake'),
     harshAccel: sum('harshAccel'),
+    sensorVehicles: rows.filter((r) => r.fuelSensor).length,
+    sensorConsumedL: round(rows.reduce((t, r) => t + (r.fuelSensor?.consumedL || 0), 0), 1),
+    sensorRefuelL: round(rows.reduce((t, r) => t + (r.fuelSensor?.refuelL || 0), 0), 1),
+    sensorDrainL: round(rows.reduce((t, r) => t + (r.fuelSensor?.drainL || 0), 0), 1),
+    sensorDrainCount: rows.reduce((t, r) => t + (r.fuelSensor?.drainCount || 0), 0),
     idlePercent: idlePercent(sum('drivingMin'), sum('idleMin')),
     idleFuelLiters: round(sum('idleFuelLiters'), 1),
     // priced at the average fuel price paid in the same period; unknown when no fuel was bought
@@ -219,9 +240,10 @@ export const getGpsReport = async (req, res, next) => {
         drivers: report.drivers.sort((a, b) => b.distanceKm - a.distanceKm),
         daily: detail ? detail.daily : report.daily,
         // trips and stops are only returned for a single vehicle (they can be long lists)
-        vehicles: report.rows.map(({ trips, stops, daily, ...row }) => row).sort((a, b) => b.distanceKm - a.distanceKm),
+        vehicles: report.rows.map(({ trips, stops, daily, fuelLevel, ...row }) => row).sort((a, b) => b.distanceKm - a.distanceKm),
         trips: detail ? detail.trips.slice(-500).reverse() : undefined,
-        stops: detail ? detail.stops.slice(-500).reverse() : undefined
+        stops: detail ? detail.stops.slice(-500).reverse() : undefined,
+        fuelLevel: detail ? detail.fuelLevel : undefined
       }
     });
   } catch (error) {
@@ -277,8 +299,8 @@ export const exportGpsReport = async (req, res, next) => {
       );
     } else {
       csv = toCsv(
-        t(['Vehicle', 'Distance km', 'Trips', 'Driving min', 'Stopped min', 'Idling min', 'Max speed km/h', 'Avg speed km/h', 'Speeding alerts', 'Geofence alerts', 'Fuel litres', 'Fuel cost', 'km per litre', 'Idling %', 'Idling fuel litres (est.)', 'Speeding min', 'Harsh braking', 'Harsh acceleration', 'Score', 'Grade']),
-        report.rows.map((r) => [r.registrationNumber, r.distanceKm, r.tripCount, r.drivingMin, r.stopMin, r.idleMin, r.maxSpeed, r.avgSpeed, r.speedingAlerts, r.geofenceAlerts, r.fuelLiters, r.fuelCost, r.kmPerLiter, r.idlePercent, r.idleFuelLiters, r.speedingMin, r.harshBrake, r.harshAccel, r.score, r.grade])
+        t(['Vehicle', 'Distance km', 'Trips', 'Driving min', 'Stopped min', 'Idling min', 'Max speed km/h', 'Avg speed km/h', 'Speeding alerts', 'Geofence alerts', 'Fuel litres', 'Fuel cost', 'km per litre', 'Idling %', 'Idling fuel litres (est.)', 'Speeding min', 'Harsh braking', 'Harsh acceleration', 'Score', 'Grade', 'Sensor: fuel burnt litres', 'Sensor: refuelled litres', 'Sensor: drained litres', 'Sensor: litres per 100 km']),
+        report.rows.map((r) => [r.registrationNumber, r.distanceKm, r.tripCount, r.drivingMin, r.stopMin, r.idleMin, r.maxSpeed, r.avgSpeed, r.speedingAlerts, r.geofenceAlerts, r.fuelLiters, r.fuelCost, r.kmPerLiter, r.idlePercent, r.idleFuelLiters, r.speedingMin, r.harshBrake, r.harshAccel, r.score, r.grade, r.fuelSensor?.consumedL, r.fuelSensor?.refuelL, r.fuelSensor?.drainL, r.sensorLPer100])
       );
     }
 

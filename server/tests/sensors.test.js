@@ -161,3 +161,66 @@ test('tracker IO data: raw view, sensor setup, live values, history and tenant i
   assert.equal((await api('GET', `/devices/${id}/data`, { token: b.token })).status, 404);
   assert.equal((await api('PUT', `/devices/${id}`, { token: b.token, body: { sensors: [tank] } })).status, 404);
 });
+
+test('fuel level report: start/end, refuelling, drain and consumption from the tank sensor', async () => {
+  const reg = (await api('POST', '/auth/register', { body: { organizationName: 'Fuel Rep', name: 'Fuel admin', email: 'fuelrep@sensors.example', password: 'password123' } })).body.data;
+  const veh = await api('POST', '/vehicles', { token: reg.token, body: { registrationNumber: 'FUEL 1', vehicleType: 'Truck', brand: 'T', model: '1', fuelType: 'Diesel' } });
+  const imei = '356307042441888';
+  const dev = await api('POST', '/devices', { token: reg.token, body: { name: 'Tank', imei, vehicle: veh.body.data._id } });
+  assert.equal(dev.status, 201, JSON.stringify(dev.body));
+  // 500 mV = empty, 4500 mV = 100 l -> 40 mV per litre; events are changes of at least 10% of the tank (10 l)
+  const tank = { ioId: 9, name: 'Tank', unit: 'l', kind: 'fuel', points: [{ raw: 500, value: 0 }, { raw: 4500, value: 100 }] };
+  assert.equal((await api('PUT', `/devices/${dev.body.data._id}`, { token: reg.token, body: { sensors: [tank] } })).status, 200);
+
+  // one report a minute: stand 50 l -> drive (50 -> 45 l, sloshing) -> refuel 45 -> 85 l -> drive 85 -> 75 -> stand and lose 75 -> 60 l
+  const start = Date.now() - 70 * 60000;
+  const levels = [];
+  const plan = [
+    [6, 'still', 50, 50], [10, 'move', 50, 45],
+    [4, 'still', 45, 45], [6, 'still', 45, 85], [4, 'still', 85, 85], // refuelling: standing before, during and after
+    [12, 'move', 85, 75],
+    [4, 'still', 75, 75], [4, 'still', 75, 60], [4, 'still', 60, 60]
+  ];
+  plan.forEach(([n, mode, from, to]) => {
+    for (let i = 0; i < n; i += 1) levels.push({ mode, litres: from + ((to - from) * (i + 1)) / n });
+  });
+  let lat = 47.9;
+  const records = levels.map((l, i) => {
+    if (l.mode === 'move') lat += 0.006;
+    const slosh = l.mode === 'move' && i % 3 === 0 ? 3 : 0; // a tank sloshes while driving
+    return {
+      timestamp: new Date(start + i * 60000), lat, lng: 106.9, altitude: 1300, heading: 0, satellites: 9,
+      speed: l.mode === 'move' ? 40 : 0, io: { 239: 1, 9: Math.round(500 + (l.litres + slosh) * 40) }
+    };
+  });
+  assert.equal(await sendPacket(imei, records), records.length);
+
+  const rep = await api('GET', `/reports/gps?vehicleId=${veh.body.data._id}`, { token: reg.token });
+  assert.equal(rep.status, 200, JSON.stringify(rep.body));
+  const fl = rep.body.data.fuelLevel;
+  assert.ok(fl, 'fuel level analysis is returned for the vehicle');
+  const near = (a, b, tol, label) => assert.ok(Math.abs(a - b) <= tol, `${label}: ${a} vs ${b}`);
+  near(fl.startL, 50, 3, 'start');
+  near(fl.endL, 60, 3, 'end');
+  near(fl.refuelL, 40, 5, 'refuelled');
+  assert.equal(fl.refuelCount, 1);
+  near(fl.drainL, 15, 4, 'drained');
+  assert.equal(fl.drainCount, 1);
+  near(fl.consumedL, 15, 6, 'consumed'); // 50 + 40 - 60 - 15
+  assert.deepEqual(fl.events.map((e) => e.type), ['refuel', 'drain']);
+  assert.equal(fl.thresholdL, 10);
+  assert.ok(fl.series.length > 10 && fl.series.length <= 240);
+
+  const vrow = rep.body.data.vehicles[0];
+  assert.equal(vrow.fuelSensor.refuelCount, 1);
+  assert.equal(vrow.fuelLevel, undefined); // the list row stays light
+  assert.ok(vrow.sensorLPer100 > 0);
+  assert.equal(rep.body.data.summary.sensorVehicles, 1);
+  near(rep.body.data.summary.sensorDrainL, 15, 4, 'summary drain');
+
+  // fleet report (no vehicle filter) has no series, and the CSV carries the sensor columns
+  const fleet = await api('GET', '/reports/gps', { token: reg.token });
+  assert.equal(fleet.body.data.fuelLevel, undefined);
+  const csv = await fetch(`${BASE}/reports/gps.csv?type=vehicles`, { headers: { Authorization: `Bearer ${reg.token}` } });
+  assert.match(await csv.text(), /литр\/100 км/); // sensor columns, in the user's language
+});
