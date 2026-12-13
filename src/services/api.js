@@ -155,7 +155,9 @@ export const platformApi = {
 
 // Public (unauthenticated) API used for per-organization login pages
 export const publicApi = {
-  getOrganization: (slug) => apiRequest(`/public/organizations/${encodeURIComponent(slug)}`)
+  getOrganization: (slug) => apiRequest(`/public/organizations/${encodeURIComponent(slug)}`),
+  // what the consignee's link shows (no sign-in)
+  track: (token) => apiRequest(`/public/track/${encodeURIComponent(token)}`)
 };
 
 // Vehicles API
@@ -186,7 +188,11 @@ export const tripApi = {
   start: (id) => apiRequest(`/trips/${id}/start`, 'PUT'),
   complete: (id, data) => apiRequest(`/trips/${id}/complete`, 'PUT', data),
   cancel: (id) => apiRequest(`/trips/${id}/cancel`, 'PUT'),
-  delete: (id) => apiRequest(`/trips/${id}`, 'DELETE')
+  delete: (id) => apiRequest(`/trips/${id}`, 'DELETE'),
+  // link for the consignee
+  createTrackingLink: (id, data = {}) => apiRequest(`/trips/${id}/tracking`, 'POST', data),
+  revokeTrackingLink: (id) => apiRequest(`/trips/${id}/tracking`, 'DELETE'),
+  sendTrackingLink: (id, channels) => apiRequest(`/trips/${id}/tracking/send`, 'POST', { channels })
 };
 
 // Fuel API

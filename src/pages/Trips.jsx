@@ -13,7 +13,8 @@ import {
   AlertTriangle,
   Clock,
   ArrowRight,
-  MapPin
+  MapPin,
+  Link2
 } from 'lucide-react';
 import { MapContainer, TileLayer, Marker, Polyline } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -21,6 +22,7 @@ import FitBounds from '../components/FitBounds.jsx';
 import LocationPicker, { pinIcon } from '../components/LocationPicker.jsx';
 import DataTable from '../components/DataTable.jsx';
 import Modal from '../components/Modal.jsx';
+import TrackingLinkModal from '../components/TrackingLinkModal.jsx';
 import { tripApi, vehicleApi, driverApi, geofenceApi } from '../services/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useT } from '../i18n/LanguageContext.jsx';
@@ -88,6 +90,7 @@ export default function Trips() {
 
   // Modals
   const [createModalOpen, setCreateModalOpen] = useState(false);
+  const [linkTrip, setLinkTrip] = useState(null); // trip whose consignee link is being managed
   const [completeModalOpen, setCompleteModalOpen] = useState(false);
   const [activeTripToComplete, setActiveTripToComplete] = useState(null);
   const [completeData, setCompleteData] = useState({ actualEndDate: '', fuelUsed: 0, tripExpense: 0 });
@@ -318,6 +321,17 @@ export default function Trips() {
           >
             <Eye size={13} />
           </button>
+
+          {canManage && t.status !== 'Cancelled' && (
+            <button
+              className="btn btn-secondary btn-sm"
+              onClick={() => setLinkTrip(t)}
+              title={tr('Tracking link for the consignee')}
+              style={t.trackingToken ? { color: 'var(--accent-cyan)' } : undefined}
+            >
+              <Link2 size={13} />
+            </button>
+          )}
 
           {/* Action triggers depending on trip status */}
           {t.status === 'Scheduled' && (
@@ -645,6 +659,8 @@ export default function Trips() {
       </Modal>
 
       {/* Complete Trip Modal */}
+      {linkTrip && <TrackingLinkModal trip={linkTrip} onClose={() => setLinkTrip(null)} onChanged={fetchTrips} />}
+
       <Modal
         isOpen={completeModalOpen}
         onClose={() => setCompleteModalOpen(false)}

@@ -87,7 +87,13 @@ const tripSchema = new mongoose.Schema(
     notes: {
       type: String,
       default: ''
-    }
+    },
+    // Link for the consignee (/track/<token>): shows where the vehicle is while the trip runs, no sign-in.
+    // The token is unguessable (256 bits); revoking or renewing it kills the old link at once.
+    trackingToken: { type: String, default: undefined },
+    consigneeName: { type: String, default: '', trim: true, maxlength: 80 },
+    consigneePhone: { type: String, default: '', trim: true, maxlength: 30 },
+    consigneeEmail: { type: String, default: '', trim: true, maxlength: 200 }
   },
   {
     timestamps: true
@@ -96,6 +102,7 @@ const tripSchema = new mongoose.Schema(
 
 // Identifiers are unique per organization, not globally
 tripSchema.index({ orgId: 1, tripId: 1 }, { unique: true });
+tripSchema.index({ trackingToken: 1 }, { unique: true, partialFilterExpression: { trackingToken: { $type: 'string' } } });
 
 const Trip = mongoose.models.Trip || mongoose.model('Trip', tripSchema);
 export default Trip;

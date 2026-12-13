@@ -104,6 +104,11 @@ function useMapTilerKey() {
   useEffect(() => {
     listeners.add(setKey);
     if (mapKey === null && !loading) {
+      // not signed in (the consignee's tracking page): there is no organization to ask
+      if (!localStorage.getItem('fleetnova_token')) {
+        setMapTilerKey('');
+        return () => listeners.delete(setKey);
+      }
       loading = true;
       organizationApi
         .get()
