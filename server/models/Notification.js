@@ -30,7 +30,8 @@ const notificationSchema = new mongoose.Schema(
         'speeding',
         'geofence_enter',
         'geofence_exit',
-        'fuel_drain'
+        'fuel_drain',
+        'sos'
       ]
     },
     title: {

@@ -8,7 +8,8 @@ import {
   Info,
   CheckCircle2,
   Trash2,
-  MapPin
+  MapPin,
+  Siren
 } from 'lucide-react';
 import Loading from '../components/Loading.jsx';
 import EmptyState from '../components/EmptyState.jsx';
@@ -62,11 +63,12 @@ export default function Notifications() {
     if (filter === 'maintenance') return n.type.includes('maint');
     if (filter === 'expiry') return n.type.includes('expiry');
     if (filter === 'trip') return n.type.includes('trip');
-    if (filter === 'gps') return n.type === 'speeding' || n.type === 'fuel_drain' || n.type.startsWith('geofence');
+    if (filter === 'gps') return n.type === 'speeding' || n.type === 'fuel_drain' || n.type === 'sos' || n.type.startsWith('geofence');
     return true;
   });
 
   const getIcon = (type) => {
+    if (type === 'sos') return <Siren size={20} color="#ef4444" />;
     if (type === 'speeding') return <ShieldAlert size={20} color="#fb7185" />;
     if (type.startsWith('geofence')) return <MapPin size={20} color="#a78bfa" />;
     if (type.includes('overdue')) return <ShieldAlert size={20} color="#fb7185" />;

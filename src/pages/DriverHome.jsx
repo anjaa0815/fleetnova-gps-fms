@@ -4,6 +4,7 @@ import { driverAppApi } from '../services/api.js';
 import { useT } from '../i18n/LanguageContext.jsx';
 import Loading from '../components/Loading.jsx';
 import DriverTripCard from '../components/DriverTripCard.jsx';
+import PhoneTrackingCard from '../components/PhoneTrackingCard.jsx';
 
 // The driver's phone home screen: the running trip first, then what is next, then what was done.
 export default function DriverHome({ onNavigate }) {
@@ -88,6 +89,8 @@ export default function DriverHome({ onNavigate }) {
           </div>
         </div>
       )}
+
+      {activeTrip && data.phoneTracking && <PhoneTrackingCard />}
 
       {activeTrip && <DriverTripCard trip={activeTrip} onChanged={load} />}
 

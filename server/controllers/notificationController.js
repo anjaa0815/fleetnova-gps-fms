@@ -106,6 +106,22 @@ export const getNotifications = async (req, res, next) => {
   }
 };
 
+// @desc Open SOS alarms of the last 12 hours (the banner on every screen of managers polls this)
+// @route GET /api/notifications/sos
+export const getOpenSos = async (req, res, next) => {
+  try {
+    const since = Date.now() - 12 * 60 * 60 * 1000;
+    const data = (await DataEngine.find('notifications', { type: 'sos' }))
+      .filter((n) => !n.isRead && !n.params?.cancelled && !n.params?.cancel && new Date(n.createdAt).getTime() >= since)
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+      .slice(0, 5)
+      .map((n) => ({ _id: n._id, message: n.message, messageKey: n.messageKey, params: n.params, createdAt: n.createdAt }));
+    return res.status(200).json({ success: true, data });
+  } catch (error) {
+    return next(error);
+  }
+};
+
 // @desc Mark single notification as read
 // @route PUT /api/notifications/:id/read
 export const markAsRead = async (req, res, next) => {
