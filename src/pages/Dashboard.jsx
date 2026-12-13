@@ -172,7 +172,7 @@ export default function Dashboard({ onNavigate }) {
             </button>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1rem', marginBottom: '1.5rem' }}>
+          <div className="status-breakdown-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1rem', marginBottom: '1.5rem' }}>
             {vehicleStatusBreakdown.map((item) => (
               <div
                 key={item.status}

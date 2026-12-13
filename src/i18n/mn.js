@@ -1534,5 +1534,14 @@ export default {
   "Create the tracking link first": "Эхлээд хяналтын холбоосыг үүсгэнэ үү",
   "Choose email, SMS or both": "Имэйл, SMS эсвэл хоёуланг нь сонгоно уу",
   "This tracking link is not valid": "Энэ хяналтын холбоос хүчингүй байна",
-  "No email address": "Имэйл хаяг алга"
+  "No email address": "Имэйл хаяг алга",
+  "Install app": "Апп суулгах",
+  "In Safari tap Share, then “Add to Home Screen”.": "Safari дээр “Хуваалцах” товчийг дараад “Add to Home Screen” (Нүүр дэлгэцэнд нэмэх)-ийг сонгоно уу.",
+  "Main navigation": "Үндсэн цэс",
+  "More": "Бусад",
+  "Home": "Нүүр",
+  "Fleet": "Машин",
+  "Alerts": "Мэдэгдэл",
+  "Orgs": "Байгууллага",
+  "Bills": "Нэхэмжлэх"
 };
