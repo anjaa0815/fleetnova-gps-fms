@@ -21,7 +21,7 @@ import FitBounds from '../components/FitBounds.jsx';
 import LocationPicker, { pinIcon } from '../components/LocationPicker.jsx';
 import DataTable from '../components/DataTable.jsx';
 import Modal from '../components/Modal.jsx';
-import { tripApi, vehicleApi, driverApi } from '../services/api.js';
+import { tripApi, vehicleApi, driverApi, geofenceApi } from '../services/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useT } from '../i18n/LanguageContext.jsx';
 
@@ -78,6 +78,7 @@ export default function Trips() {
   const [trips, setTrips] = useState([]);
   const [vehicles, setVehicles] = useState([]);
   const [drivers, setDrivers] = useState([]);
+  const [fences, setFences] = useState([]); // geofences that can mark the start and the end of a trip
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
@@ -108,6 +109,9 @@ export default function Trips() {
     distance: 100,
     purpose: 'Commercial Cargo Freight',
     cargoType: 'General cargo',
+    sourceGeofence: '',
+    destinationGeofence: '',
+    autoTrack: true,
     tripExpense: 0,
     notes: ''
   };
@@ -152,6 +156,7 @@ export default function Trips() {
       const dRes = await driverApi.getAll('limit=100');
       if (vRes.success) setVehicles(vRes.data);
       if (dRes.success) setDrivers(dRes.data);
+      geofenceApi.getAll().then((g) => g.success && setFences(g.data)).catch(() => {});
     } catch (err) {
       console.error(err);
     }
@@ -176,7 +181,7 @@ export default function Trips() {
     setActionError(null);
     try {
       const { sourceAuto, destinationAuto, ...trip } = formData; // eslint-disable-line no-unused-vars
-      await tripApi.create(trip);
+      await tripApi.create({ ...trip, sourceGeofence: trip.sourceGeofence || null, destinationGeofence: trip.destinationGeofence || null });
       setCreateModalOpen(false);
       setFormData(initialForm);
       fetchTrips();
@@ -289,7 +294,16 @@ export default function Trips() {
       header: tr("Status"),
       render: (t) => {
         const statusClass = `badge-${t.status.toLowerCase().replace(' ', '-')}`;
-        return <span className={`badge ${statusClass}`}>{tr(t.status)}</span>;
+        return (
+          <div>
+            <span className={`badge ${statusClass}`}>{tr(t.status)}</span>
+            {(t.autoStarted || t.autoCompleted) && (
+              <div title={tr('Started or completed by the vehicle’s GPS')} style={{ fontSize: '0.7rem', color: 'var(--accent-cyan)', marginTop: '0.2rem' }}>
+                {t.autoCompleted ? tr('Completed by GPS') : tr('Started by GPS')}
+              </div>
+            )}
+          </div>
+        );
       }
     },
     {
@@ -510,6 +524,27 @@ export default function Trips() {
               {formData.destinationPoint && <PointNote point={formData.destinationPoint} onClear={() => setFormData({ ...formData, destinationPoint: null })} />}
             </div>
           </div>
+
+          <div className="grid-cols-2" style={{ gap: '0.75rem' }}>
+            <div className="form-group">
+              <label className="form-label">{tr("Departure geofence (optional)")}</label>
+              <select className="form-control" value={formData.sourceGeofence} onChange={(e) => setFormData({ ...formData, sourceGeofence: e.target.value })}>
+                <option value="">{formData.sourcePoint ? tr('Map point of the origin') : tr('None')}</option>
+                {fences.map((g) => <option key={g._id} value={g._id}>{g.name}</option>)}
+              </select>
+            </div>
+            <div className="form-group">
+              <label className="form-label">{tr("Arrival geofence (optional)")}</label>
+              <select className="form-control" value={formData.destinationGeofence} onChange={(e) => setFormData({ ...formData, destinationGeofence: e.target.value })}>
+                <option value="">{formData.destinationPoint ? tr('Map point of the destination') : tr('None')}</option>
+                {fences.map((g) => <option key={g._id} value={g._id}>{g.name}</option>)}
+              </select>
+            </div>
+          </div>
+          <label style={{ display: 'flex', gap: '0.5rem', alignItems: 'flex-start', fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '0.75rem' }}>
+            <input type="checkbox" style={{ marginTop: '0.2rem' }} checked={formData.autoTrack} onChange={(e) => setFormData({ ...formData, autoTrack: e.target.checked })} />
+            <span>{tr('Start and complete this trip automatically by GPS: it starts when the vehicle leaves the departure place and completes when it arrives. Needs the setting in Settings to be on, and a geofence or a map point for the place.')}</span>
+          </label>
 
           <div className="grid-cols-3" style={{ gap: '0.75rem' }}>
             <div className="form-group">

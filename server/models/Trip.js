@@ -36,6 +36,15 @@ const tripSchema = new mongoose.Schema(
     // where on the map (optional): picked on the map next to the written place name
     sourcePoint: { type: { lat: Number, lng: Number, _id: false }, default: null },
     destinationPoint: { type: { lat: Number, lng: Number, _id: false }, default: null },
+    // Optional geofences that mark the places: leaving the source starts the trip, entering the destination
+    // completes it (see server/gps/tripTracking.js). Without them the map points are used with the organization's radius.
+    sourceGeofence: { type: mongoose.Schema.Types.ObjectId, ref: 'Geofence', default: null },
+    destinationGeofence: { type: mongoose.Schema.Types.ObjectId, ref: 'Geofence', default: null },
+    autoTrack: { type: Boolean, default: true }, // false = only people start / complete this trip
+    sourceSeen: { type: Boolean, default: false }, // the vehicle was seen at the source: its next departure starts the trip
+    autoStarted: { type: Boolean, default: false },
+    autoCompleted: { type: Boolean, default: false },
+    actualStartDate: { type: Date, default: null },
     startDate: {
       type: Date,
       required: true
