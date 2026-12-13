@@ -6,7 +6,8 @@ import { useT } from '../i18n/LanguageContext.jsx';
 const ALERT_TYPES = [
   { id: 'speeding', label: 'Speed limit exceeded' },
   { id: 'geofence_enter', label: 'Entered geofence' },
-  { id: 'geofence_exit', label: 'Left geofence' }
+  { id: 'geofence_exit', label: 'Left geofence' },
+  { id: 'fuel_drain', label: 'Possible fuel theft' }
 ];
 
 const limitText = (used, max) => `${used} / ${max < 0 ? '∞' : max}`;

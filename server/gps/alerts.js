@@ -2,6 +2,8 @@ import { DataEngine } from '../models/dataEngine.js';
 import { isInsideGeofence } from './geometry.js';
 import { getActiveGeofences } from './geofenceCache.js';
 import { enqueueDeliveries } from '../notify/dispatcher.js';
+import { initialFuelState, stepFuelAlert } from './fuelAlert.js';
+import { fuelSensorOf } from '../reports/fuelLevel.js';
 
 const RECENT_WINDOW_MS = 10 * 60 * 1000; // older (buffered) records never raise live alerts
 const CONFIRM_REPORTS = 2; // consecutive over-limit reports needed (filters single GPS speed spikes)
@@ -39,8 +41,19 @@ export async function evaluateAlerts({ device, org, records, previousTimestamp }
   const speedLimit = org?.settings?.speedLimitKmh || 0;
 
   const events = [];
+  const fuelSensor = fuelSensorOf(device.sensors);
+  let fuelState = fuelSensor ? state.fuel || initialFuelState() : null;
 
   for (const record of fresh) {
+    // ---- fuel drain (tank sensor) ----
+    if (fuelSensor) {
+      const step = stepFuelAlert(fuelState, fuelSensor, record);
+      fuelState = step.state;
+      if (step.event && !coolingDown(`${device._id}:fuel_drain`, now)) {
+        events.push({ type: 'fuel_drain', record, fuel: { ...step.event, unit: fuelSensor.unit || 'l' } });
+      }
+    }
+
     // ---- geofences ----
     const insideNow = geofences.filter((g) => isInsideGeofence(g, record.lat, record.lng)).map((g) => g._id);
     if (!state.initialized) {
@@ -73,6 +86,8 @@ export async function evaluateAlerts({ device, org, records, previousTimestamp }
     }
   }
 
+  if (fuelState) state.fuel = fuelState;
+
   if (events.length > 0) await notify(device, vehicleId, events, org);
   return state;
 }
@@ -89,7 +104,11 @@ async function notify(device, vehicleId, events, org) {
       messageKey: '{vehicle} is travelling at {speed} km/h (limit {limit} km/h).'
     },
     geofence_enter: { titleKey: 'Entered geofence', messageKey: '{vehicle} entered "{geofence}".' },
-    geofence_exit: { titleKey: 'Left geofence', messageKey: '{vehicle} left "{geofence}".' }
+    geofence_exit: { titleKey: 'Left geofence', messageKey: '{vehicle} left "{geofence}".' },
+    fuel_drain: {
+      titleKey: 'Possible fuel theft',
+      messageKey: '{vehicle}: fuel level dropped by {liters} {unit} while standing ({from} to {to} {unit}).'
+    }
   };
 
   for (const event of events) {
@@ -99,6 +118,10 @@ async function notify(device, vehicleId, events, org) {
       speed: Math.round(event.record.speed),
       limit: event.speedLimit,
       geofence: event.geofence?.name,
+      liters: event.fuel?.liters,
+      from: event.fuel?.from,
+      to: event.fuel?.to,
+      unit: event.fuel?.unit,
       lat: event.record.lat,
       lng: event.record.lng
     };

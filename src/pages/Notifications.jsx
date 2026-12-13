@@ -62,7 +62,7 @@ export default function Notifications() {
     if (filter === 'maintenance') return n.type.includes('maint');
     if (filter === 'expiry') return n.type.includes('expiry');
     if (filter === 'trip') return n.type.includes('trip');
-    if (filter === 'gps') return n.type === 'speeding' || n.type.startsWith('geofence');
+    if (filter === 'gps') return n.type === 'speeding' || n.type === 'fuel_drain' || n.type.startsWith('geofence');
     return true;
   });
 

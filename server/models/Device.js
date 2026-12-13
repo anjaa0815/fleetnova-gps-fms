@@ -20,7 +20,9 @@ const deviceSchema = new mongoose.Schema(
       initialized: { type: Boolean, default: false },
       inside: [String],
       overLimitCount: { type: Number, default: 0 },
-      speedingAlerted: { type: Boolean, default: false }
+      speedingAlerted: { type: Boolean, default: false },
+      // tank-sensor drain detection: smoothing window and the level at the start of the standing period
+      fuel: { type: mongoose.Schema.Types.Mixed, default: null }
     },
     // Sensors read from the tracker's IO elements (fuel level, temperature, ...): see server/gps/sensors.js
     sensors: {

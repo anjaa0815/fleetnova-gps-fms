@@ -41,7 +41,7 @@ const organizationSchema = new mongoose.Schema(
       delivery: {
         email: { type: Boolean, default: false },
         sms: { type: Boolean, default: false },
-        types: { type: [String], default: ['speeding', 'geofence_enter', 'geofence_exit'] },
+        types: { type: [String], default: ['speeding', 'geofence_enter', 'geofence_exit', 'fuel_drain'] },
         language: { type: String, enum: ['mn', 'en'], default: 'mn' }
       }
     },
