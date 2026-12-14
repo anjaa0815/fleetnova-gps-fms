@@ -59,7 +59,7 @@ export default function VehicleLocationModal({ isOpen, onClose, vehicle }) {
             <MapContainer center={[p.lat, p.lng]} zoom={15} style={{ height: '100%', width: '100%' }} scrollWheelZoom={true}>
               <BaseLayers />
               <FitBounds points={[[p.lat, p.lng]]} fitKey={vehicle._id} />
-              <Marker position={[p.lat, p.lng]} icon={vehicleIcon(p.heading, p.online)} />
+              <Marker position={[p.lat, p.lng]} icon={vehicleIcon(p.heading, p.online, p.speed ?? 0)} />
             </MapContainer>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '0.75rem', marginTop: '0.9rem', fontSize: '0.85rem' }}>

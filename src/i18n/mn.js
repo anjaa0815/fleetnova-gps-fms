@@ -1639,5 +1639,10 @@ export default {
   "Loaded weight (kg)": "Ачаатай жин (кг)",
   "Net cargo (kg)": "Цэвэр ачаа (кг)",
   "Shortage (kg)": "Дутагдал (кг)",
-  "Weight must be between 1 and 200000 kg": "Жин 1-ээс 200000 кг хооронд байх ёстой"
+  "Weight must be between 1 and 200000 kg": "Жин 1-ээс 200000 кг хооронд байх ёстой",
+  "Moving": "Явж байна",
+  "last seen": "сүүлд харагдсан",
+  "{n} min ago": "{n} минутын өмнө",
+  "{n} h ago": "{n} цагийн өмнө",
+  "{n} days ago": "{n} хоногийн өмнө"
 };
