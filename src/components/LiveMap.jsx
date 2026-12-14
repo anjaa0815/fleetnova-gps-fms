@@ -12,16 +12,44 @@ import { useAuth } from '../context/AuthContext.jsx';
 
 const POLL_MS = 10000;
 
-// Arrow marker rotated by the vehicle heading; grey when the tracker is offline
-export const vehicleIcon = (heading, online) =>
-  new L.DivIcon({
-    className: 'custom-vehicle-marker',
-    html: `<div style="width:30px;height:30px;border-radius:50%;background:${online ? '#10b981' : '#64748b'};border:3px solid white;box-shadow:0 0 10px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;">
-      <div style="transform:rotate(${Math.round(heading || 0)}deg);color:white;font-size:14px;line-height:1;">▲</div></div>`,
+const MOVING_KMH = 3; // below this the vehicle counts as stopped (GPS drift filter)
+
+// 'moving' | 'stopped' | 'offline'. speed undefined (callers that do not know it) counts as moving.
+export const vehicleStatus = (online, speed) => {
+  if (!online) return 'offline';
+  if (speed === undefined || speed === null) return 'moving';
+  return Number(speed) > MOVING_KMH ? 'moving' : 'stopped';
+};
+
+const STATUS_COLOR = { moving: '#10b981', stopped: '#f59e0b', offline: '#64748b' };
+
+// Marker by status: moving = green arrow rotated by heading, stopped = amber "P" (no direction),
+// offline = dimmed grey with a "no signal" mark.
+export const vehicleIcon = (heading, online, speed) => {
+  const status = vehicleStatus(online, speed);
+  const base = `width:30px;height:30px;border-radius:50%;background:${STATUS_COLOR[status]};border:3px solid white;box-shadow:0 0 10px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;color:white;`;
+  let inner;
+  if (status === 'moving') inner = `<div style="transform:rotate(${Math.round(heading || 0)}deg);font-size:14px;line-height:1;">▲</div>`;
+  else if (status === 'stopped') inner = '<div style="font-size:14px;font-weight:800;line-height:1;">P</div>';
+  else inner = '<div style="font-size:13px;line-height:1;">✕</div>';
+  const extra = status === 'offline' ? 'opacity:.75;' : '';
+  return new L.DivIcon({
+    className: `custom-vehicle-marker vm-${status}`,
+    html: `<div style="${base}${extra}">${inner}</div>`,
     iconSize: [30, 30],
     iconAnchor: [15, 15],
     popupAnchor: [0, -15]
   });
+};
+
+const agoText = (iso, tr) => {
+  if (!iso) return '';
+  const min = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  if (min < 60) return tr('{n} min ago', { n: min });
+  const h = Math.floor(min / 60);
+  if (h < 48) return tr('{n} h ago', { n: h });
+  return tr('{n} days ago', { n: Math.floor(h / 24) });
+};
 
 const demoIcon = new L.DivIcon({
   className: 'custom-vehicle-marker',
@@ -77,6 +105,9 @@ export default function LiveMap({ vehicles = [], onShowRoute }) {
 
   const hasLive = live.length > 0;
   const onlineCount = live.filter((p) => p.online).length;
+  const movingCount = live.filter((p) => vehicleStatus(p.online, p.speed ?? 0) === 'moving').length;
+  const stoppedCount = onlineCount - movingCount;
+  const offlineCount = live.length - onlineCount;
 
   // Улаанбаатар хотын төв координат (эхлэлийн төв)
   const defaultPosition = [47.9188, 106.9176];
@@ -127,6 +158,14 @@ export default function LiveMap({ vehicles = [], onShowRoute }) {
         </div>
       </div>
 
+      {hasLive && (
+        <div className="map-legend" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.9rem', fontSize: '0.78rem', marginBottom: '0.6rem' }}>
+          <span><b style={{ color: STATUS_COLOR.moving }}>▲</b> {tr('Moving')}: <b>{movingCount}</b></span>
+          <span><b style={{ color: STATUS_COLOR.stopped }}>P</b> {tr('Stopped')}: <b>{stoppedCount}</b></span>
+          <span><b style={{ color: STATUS_COLOR.offline }}>✕</b> {tr('GPS offline')}: <b>{offlineCount}</b></span>
+        </div>
+      )}
+
       <div style={{ height: full ? undefined : '420px', flex: full ? 1 : undefined, width: '100%', borderRadius: '0.75rem', overflow: 'hidden' }}>
         <MapContainer center={defaultPosition} zoom={12} style={{ height: '100%', width: '100%' }} scrollWheelZoom={true}>
           <BaseLayers />
@@ -143,7 +182,7 @@ export default function LiveMap({ vehicles = [], onShowRoute }) {
 
           {hasLive &&
             live.map((p) => (
-              <Marker key={p.deviceId} position={[p.lat, p.lng]} icon={vehicleIcon(p.heading, p.online)}>
+              <Marker key={p.deviceId} position={[p.lat, p.lng]} icon={vehicleIcon(p.heading, p.online, p.speed ?? 0)}>
                 <Popup>
                   <div className="text-slate-900 text-xs">
                     <p className="font-bold text-sm mb-1">{p.vehicle?.registrationNumber || p.name}</p>
@@ -167,7 +206,13 @@ export default function LiveMap({ vehicles = [], onShowRoute }) {
                         </button>
                       </p>
                     )}
-                    <p><b>{tr('Status:')}</b> <span className={p.online ? 'text-emerald-600 font-semibold' : 'text-slate-500 font-semibold'}>{p.online ? tr('Online') : tr('Offline')}</span></p>
+                    <p><b>{tr('Status:')}</b>{' '}
+                      {(() => {
+                        const st = vehicleStatus(p.online, p.speed ?? 0);
+                        const label = st === 'moving' ? tr('Moving') : st === 'stopped' ? tr('Stopped') : tr('GPS offline');
+                        return <span style={{ color: STATUS_COLOR[st], fontWeight: 700 }}>{label}{st === 'offline' && p.lastSeenAt ? ` · ${tr('last seen')} ${agoText(p.lastSeenAt, tr)}` : ''}</span>;
+                      })()}
+                    </p>
                   </div>
                 </Popup>
               </Marker>
