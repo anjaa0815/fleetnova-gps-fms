@@ -3,6 +3,7 @@ import { getLocalStore, saveLocalStore, isDBConnected } from '../config/db.js';
 import { generateId, DataEngine } from '../models/dataEngine.js';
 import { runAsSystem } from '../middleware/tenantContext.js';
 import { migrateLegacyData } from './migrateLegacyData.js';
+import { gpsgateConfigured } from '../services/gpsgateClient.js';
 
 const iso = (value) => new Date(value).toISOString();
 
@@ -53,8 +54,12 @@ async function bootstrapAdmin(store) {
 // Writes a freshly built demo data set into MongoDB (only into an empty database)
 const COLLECTIONS = ['organizations', 'users', 'drivers', 'vehicles', 'trips', 'fuels', 'maintenances', 'expenses', 'notifications'];
 
+// Demo data is for trying the app out: never next to the real fleet read from a GpsGate server
+const wantsDemoData = () =>
+  process.env.SEED_DEMO_DATA === 'true' || (process.env.NODE_ENV !== 'production' && !gpsgateConfigured());
+
 async function seedMongo() {
-  const demo = process.env.NODE_ENV !== 'production' || process.env.SEED_DEMO_DATA === 'true';
+  const demo = wantsDemoData();
   if (!demo) return bootstrapAdmin(null);
   if (await runAsSystem(() => DataEngine.countDocuments('organizations'))) {
     console.log('[Hutuch GPS] Database already seeded with realistic fleet data.');
@@ -80,7 +85,7 @@ async function seedStore(store, saveLocalStore) {
   migrateLegacyData(store);
 
   // Demo data ships with well-known default passwords: never seed it in production unless explicitly requested
-  if (process.env.NODE_ENV === 'production' && process.env.SEED_DEMO_DATA !== 'true') {
+  if (!wantsDemoData()) {
     await bootstrapAdmin(store);
     return;
   }

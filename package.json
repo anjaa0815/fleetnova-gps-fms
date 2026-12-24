@@ -11,6 +11,7 @@
     "seed": "node server/seed/seedData.js",
     "test": "node --test server/tests/*.test.js",
     "simulate": "node scripts/simulate-device.js",
+    "gpsgate:check": "node scripts/gpsgate-check.js",
     "load-test": "node scripts/load-test.js"
   },
   "dependencies": {

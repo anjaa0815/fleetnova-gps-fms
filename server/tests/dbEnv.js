@@ -5,9 +5,11 @@ import crypto from 'node:crypto';
 // REQUIRE_MONGODB makes it fail loudly instead of silently falling back to the JSON store.
 export function dbEnv() {
   const base = process.env.TEST_MONGODB_URI;
-  if (!base) return {};
+  // a developer's .env may hold real GpsGate credentials: test servers must never use them
+  const isolated = { GPSGATE_ENABLED: 'false' };
+  if (!base) return isolated;
   const name = `fleetnova_test_${process.pid}_${crypto.randomBytes(4).toString('hex')}`;
-  return { MONGODB_URI: `${base.replace(/\/+$/, '')}/${name}`, REQUIRE_MONGODB: 'true' };
+  return { ...isolated, MONGODB_URI: `${base.replace(/\/+$/, '')}/${name}`, REQUIRE_MONGODB: 'true' };
 }
 
 export const usingMongo = Boolean(process.env.TEST_MONGODB_URI);

@@ -269,6 +269,8 @@ export default function Devices() {
                 <option value="gt06">GT06 / Concox (TCP)</option>
                 <option value="osmand">OsmAnd / Traccar Client (HTTP)</option>
                 <option value="traccar">{tr('Via Traccar server (other protocols)')}</option>
+                {/* imported automatically, never chosen by hand */}
+                {form.protocol === 'gpsgate' && <option value="gpsgate">GPSGate (gps2.clix.mn)</option>}
               </select>
             </div>
             <div className="form-group">

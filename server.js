@@ -32,6 +32,7 @@ import geofenceRoutes from './server/routes/geofenceRoutes.js';
 import trackingRoutes from './server/routes/trackingRoutes.js';
 import gpsRoutes from './server/routes/gpsRoutes.js';
 import { startGpsServers } from './server/gps/tcpServer.js';
+import { startGpsGateSync } from './server/gps/gpsgateSync.js';
 import organizationRoutes from './server/routes/organizationRoutes.js';
 import platformRoutes from './server/routes/platformRoutes.js';
 import billingRoutes from './server/routes/billingRoutes.js';
@@ -146,6 +147,8 @@ async function startServer() {
 
   // GPS tracker listeners (Teltonika TCP)
   startGpsServers();
+  // Vehicles and positions read from a GpsGate server (gps2.clix.mn)
+  startGpsGateSync();
   // Email / SMS delivery of alerts (queue worker)
   startDeliveryWorker();
   startRetentionWorker();

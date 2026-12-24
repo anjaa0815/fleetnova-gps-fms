@@ -34,9 +34,9 @@ const vehicleSchema = new mongoose.Schema(
       required: true,
       trim: true
     },
+    // year, tank size and document expiry are unknown for vehicles imported from a GPS platform
     manufacturingYear: {
-      type: Number,
-      required: true
+      type: Number
     },
     fuelType: {
       type: String,
@@ -44,8 +44,7 @@ const vehicleSchema = new mongoose.Schema(
       enum: ['Petrol', 'Diesel', 'Electric', 'CNG', 'Hybrid']
     },
     fuelCapacity: {
-      type: Number,
-      required: true
+      type: Number
     },
     currentMileage: {
       type: Number,
@@ -65,12 +64,10 @@ const vehicleSchema = new mongoose.Schema(
       type: Date
     },
     insuranceExpiry: {
-      type: Date,
-      required: true
+      type: Date
     },
     registrationExpiry: {
-      type: Date,
-      required: true
+      type: Date
     },
     lastServiceDate: {
       type: Date

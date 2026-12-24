@@ -6,7 +6,9 @@ const deviceSchema = new mongoose.Schema(
     name: { type: String, required: true, trim: true },
     // The IMEI is what a tracker identifies itself with, so it is unique across the whole platform
     imei: { type: String, required: true, unique: true, trim: true },
-    protocol: { type: String, enum: ['teltonika', 'osmand', 'gt06', 'traccar'], default: 'teltonika' },
+    protocol: { type: String, enum: ['teltonika', 'osmand', 'gt06', 'traccar', 'gpsgate'], default: 'teltonika' },
+    // Set for devices imported from another platform ("gpsgate:<user id>")
+    externalId: { type: String, default: undefined },
     vehicle: { type: mongoose.Schema.Types.ObjectId, ref: 'Vehicle', default: null },
     simNumber: { type: String, default: '', trim: true },
     // Shared secret for HTTP (OsmAnd) devices; Teltonika trackers identify with the IMEI only. Traccar-received
