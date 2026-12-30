@@ -10,8 +10,8 @@ import { applySensor, readSensors, validateSensors } from '../gps/sensors.js';
 import { stepFuelAlert, initialFuelState } from '../gps/fuelAlert.js';
 import { dbEnv } from './dbEnv.js';
 
-const HTTP_PORT = 3500 + Math.floor(Math.random() * 90);
-const TCP_PORT = 6500 + Math.floor(Math.random() * 400);
+const HTTP_PORT = 9400 + Math.floor(Math.random() * 90);
+const TCP_PORT = 9500 + Math.floor(Math.random() * 90);
 const BASE = `http://127.0.0.1:${HTTP_PORT}/api`;
 const DATA_FILE = path.join(os.tmpdir(), `fleetnova-sensors-test-${process.pid}.json`);
 let server;

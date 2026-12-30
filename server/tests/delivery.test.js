@@ -10,7 +10,7 @@ import { encodeAvlPacket, encodeLogin } from '../gps/protocols/teltonika.js';
 import { normalizePhone } from '../notify/phone.js';
 import { dbEnv } from './dbEnv.js';
 
-const HTTP_PORT = 3600 + Math.floor(Math.random() * 90);
+const HTTP_PORT = 8800 + Math.floor(Math.random() * 90);
 const TCP_PORT = 5900 + Math.floor(Math.random() * 90);
 const SMS_PORT = 6100 + Math.floor(Math.random() * 90);
 const SMTP_PORT = 6200 + Math.floor(Math.random() * 90);
