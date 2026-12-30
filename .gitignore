@@ -10,3 +10,6 @@ coverage/
 
 # local JSON data store (contains password hashes)
 server/data/
+
+# exported SIM lists (customer data)
+gps-sim-*.xlsx
