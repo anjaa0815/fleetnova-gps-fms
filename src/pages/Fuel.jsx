@@ -46,10 +46,10 @@ export default function Fuel() {
     vehicleId: '',
     driverId: '',
     fuelType: 'Diesel',
-    quantity: 50,
-    pricePerLiter: 89.5,
-    odometerReading: 50000,
-    fuelStation: 'Authorized Indian Oil Pump',
+    quantity: '',
+    pricePerLiter: '',
+    odometerReading: '',
+    fuelStation: '',
     date: new Date().toISOString().split('T')[0],
     notes: ''
   };
@@ -156,12 +156,12 @@ export default function Fuel() {
       header: tr("Fuel Dispensed"),
       render: (r) => (
         <div>
-          <span style={{ fontWeight: 700, color: 'var(--accent-cyan)' }}>{r.quantity} L</span>
+          <span style={{ fontWeight: 700, color: 'var(--accent-cyan)' }}>{r.quantity} {tr('L')}</span>
           <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginLeft: '4px' }}>
             ({tr(r.fuelType)})
           </span>
           <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-            ₮{r.pricePerLiter} / L
+            ₮{r.pricePerLiter} / {tr('L')}
           </div>
         </div>
       )
@@ -213,7 +213,7 @@ export default function Fuel() {
       <div className="grid-cols-4">
         <StatCard
           title={tr("Total Fuel Consumed")}
-          value={`${summary.totalConsumed.toLocaleString()} L`}
+          value={`${summary.totalConsumed.toLocaleString()} ${tr('L')}`}
           subtext={tr("Recorded across all rigs")}
           icon={FuelIcon}
           color="#06b6d4"
@@ -227,7 +227,7 @@ export default function Fuel() {
         />
         <StatCard
           title={tr("Avg Fuel Price")}
-          value={`₮${summary.avgPricePerLiter} / L`}
+          value={`₮${summary.avgPricePerLiter} / ${tr('L')}`}
           subtext={tr("Blended average rate")}
           icon={TrendingUp}
           color="#10b981"
@@ -327,7 +327,7 @@ export default function Fuel() {
       >
         {actionError && (
           <div style={{ padding: '0.75rem', backgroundColor: 'rgba(244, 63, 94, 0.15)', color: '#fb7185', marginBottom: '1rem', borderRadius: 'var(--radius-md)' }}>
-            {actionError}
+            {tr(actionError)}
           </div>
         )}
 

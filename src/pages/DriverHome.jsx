@@ -81,7 +81,7 @@ export default function DriverHome({ onNavigate }) {
                 <div style={{ color: position.online ? '#10b981' : '#f59e0b', display: 'flex', gap: '0.3rem', alignItems: 'center', justifyContent: 'flex-end' }}>
                   {position.online ? <Signal size={14} /> : <SignalZero size={14} />} {position.online ? tr("GPS online") : tr("GPS offline")}
                 </div>
-                <div style={{ color: 'var(--text-secondary)' }}><Gauge size={12} /> {position.speed} km/h · {new Date(position.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+                <div style={{ color: 'var(--text-secondary)' }}><Gauge size={12} /> {position.speed} {tr('km/h')} · {new Date(position.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
               </>
             ) : (
               <div style={{ color: 'var(--text-muted)' }}>{tr("No GPS data yet")}</div>

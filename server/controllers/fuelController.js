@@ -73,7 +73,7 @@ export const createFuelRecord = async (req, res, next) => {
       quantity,
       pricePerLiter,
       odometerReading,
-      fuelStation = 'Authorized Pump',
+      fuelStation = '',
       driverId = null,
       notes = ''
     } = req.body;
@@ -125,7 +125,9 @@ export const createFuelRecord = async (req, res, next) => {
       category: 'Fuel',
       amount: calculatedCost,
       date: new Date(date),
-      description: `Fuel refill ${quantity}L (${fuelType}) at ${fuelStation}`,
+      description: fuelStation
+        ? `Fuel refill ${quantity}L (${fuelType}) at ${fuelStation}`
+        : `Fuel refill ${quantity}L (${fuelType})`,
       driver: driverId || vehicle.assignedDriver?._id || null,
       paymentMethod: 'Fuel Card'
     });

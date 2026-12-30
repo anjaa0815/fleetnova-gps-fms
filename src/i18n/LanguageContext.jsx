@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import mn from './mn.js';
+import { translateSentence } from './sentences.js';
 
 const STORAGE_KEY = 'fleetnova_lang';
 const LanguageContext = createContext(null);
@@ -33,7 +34,7 @@ export function LanguageProvider({ children }) {
   // Source strings are English and double as dictionary keys; unknown keys fall back to English.
   const t = useCallback(
     (text, vars) => {
-      let out = lang === 'mn' ? mn[text] ?? text : text;
+      let out = lang === 'mn' ? mn[text] ?? translateSentence(text, mn) ?? text : text;
       if (vars) {
         for (const [k, v] of Object.entries(vars)) out = out.split(`{${k}}`).join(String(v));
       }

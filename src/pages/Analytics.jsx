@@ -69,7 +69,7 @@ export default function Analytics() {
         />
         <StatCard
           title={tr("Avg Fuel Efficiency")}
-          value={`${cards.avgFuelEfficiency} km/L`}
+          value={`${cards.avgFuelEfficiency} ${tr('km/L')}`}
           subtext={tr("Calculated across all dispatches")}
           icon={Fuel}
           color="#06b6d4"
@@ -208,7 +208,7 @@ export default function Analytics() {
               <div style={{ padding: '0.85rem', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--radius-md)' }}>
                 <div style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>{tr("TOTAL DISPENSED")}</div>
                 <div style={{ fontSize: '1.35rem', fontWeight: 800 }}>
-                  {cards.totalFuelConsumed.toLocaleString()} L
+                  {cards.totalFuelConsumed.toLocaleString()} {tr('L')}
                 </div>
               </div>
             </div>
@@ -229,7 +229,7 @@ export default function Analytics() {
                       }}
                     />
                   </div>
-                  <span style={{ width: '70px', textAlign: 'right', color: 'var(--text-secondary)' }}>{item.value} L</span>
+                  <span style={{ width: '70px', textAlign: 'right', color: 'var(--text-secondary)' }}>{item.value} {tr('L')}</span>
                 </div>
               ))}
             </div>

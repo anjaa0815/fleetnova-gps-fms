@@ -58,7 +58,7 @@ function reportColumns(type, tr, day) {
       col(tr('Rig'), rig),
       col(tr('Date'), (r) => day(r.date), { csv: (r) => iso(r.date) }),
       col(tr('Type'), (r) => tr(r.fuelType)),
-      col(tr('Quantity'), (r) => `${r.quantity} L`, { csvLabel: tr('Quantity (L)'), csv: (r) => r.quantity }),
+      col(tr('Quantity'), (r) => `${r.quantity} ${tr('L')}`, { csvLabel: tr('Quantity (L)'), csv: (r) => r.quantity }),
       col(tr('Rate'), (r) => `₮${r.pricePerLiter}`, { csvLabel: tr('Rate (₮/L)'), csv: (r) => r.pricePerLiter }),
       col(tr('Total Cost'), (r) => `₮${r.totalCost?.toLocaleString()}`, { bold: true, csvLabel: tr('Total Cost (₮)'), csv: (r) => r.totalCost }),
       col(tr('Station'), (r) => r.fuelStation)
@@ -81,7 +81,7 @@ function reportColumns(type, tr, day) {
       col(tr('Voucher ID'), (r) => r.expenseId, { bold: true }),
       col(tr('Rig'), rig),
       col(tr('Category'), (r) => tr(r.category), { render: (r) => <span className="badge badge-ontrip">{tr(r.category)}</span> }),
-      col(tr('Description'), (r) => r.description),
+      col(tr('Description'), (r) => tr(r.description)),
       col(tr('Date'), (r) => day(r.date), { csv: (r) => iso(r.date) }),
       col(tr('Amount'), (r) => `₮${r.amount?.toLocaleString()}`, { bold: true, csvLabel: tr('Amount (₮)'), csv: (r) => r.amount }),
       col(tr('Method'), (r) => tr(r.paymentMethod))
@@ -229,7 +229,7 @@ export default function Reports() {
       return [
         { label: tr("Total Dispatches"), val: records.length },
         { label: tr("Completed Deliveries"), val: completed },
-        { label: tr("Gross Transit Distance"), val: `${totalKm.toLocaleString()} km` }
+        { label: tr("Gross Transit Distance"), val: `${totalKm.toLocaleString()} ${tr('km')}` }
       ];
     }
     if (reportType === 'fuel') {
@@ -237,7 +237,7 @@ export default function Reports() {
       const totalLiters = records.reduce((acc, f) => acc + (f.quantity || 0), 0);
       return [
         { label: tr("Fuel Logs"), val: records.length },
-        { label: tr("Total Liters Dispensed"), val: `${totalLiters.toLocaleString()} L` },
+        { label: tr("Total Liters Dispensed"), val: `${totalLiters.toLocaleString()} ${tr('L')}` },
         { label: tr("Gross Fuel Expenditure"), val: `₮${totalCost.toLocaleString()}` }
       ];
     }

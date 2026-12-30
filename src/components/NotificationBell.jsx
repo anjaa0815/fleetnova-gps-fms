@@ -166,10 +166,10 @@ export default function NotificationBell({ onNavigate }) {
                   <div style={{ marginTop: '2px' }}>{getIcon(n.type)}</div>
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: '0.825rem', fontWeight: 600, color: 'var(--text-primary)' }}>
-                      {n.titleKey ? tr(n.titleKey, n.params) : n.title}
+                      {n.titleKey ? tr(n.titleKey, n.params) : tr(n.title)}
                     </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '2px', lineHeight: 1.3 }}>
-                      {n.messageKey ? tr(n.messageKey, n.params) : n.message}
+                      {n.messageKey ? tr(n.messageKey, n.params) : tr(n.message)}
                     </div>
                   </div>
                   {!n.isRead && (

@@ -54,7 +54,7 @@ export default function DriverTripCard({ trip, canStart = true, onChanged, compa
 
       <div className="driver-trip-meta">
         {trip.vehicle?.registrationNumber && <span>🚚 {trip.vehicle.registrationNumber}</span>}
-        <span><Route size={13} /> {trip.distance} km</span>
+        <span><Route size={13} /> {trip.distance} {tr('km')}</span>
         {trip.cargoType && <span><Package size={13} /> {tr(trip.cargoType)}</span>}
         <span><Clock size={13} /> {when(trip.status === 'Completed' ? trip.actualEndDate : trip.startDate)}{trip.status !== 'Completed' ? ` → ${when(trip.expectedEndDate)}` : ''}</span>
       </div>
