@@ -138,7 +138,7 @@ export default function VehicleDetails({ vehicleId, onBack }) {
         />
         <StatCard
           title={tr("Fuel Consumed")}
-          value={`${analytics?.totalFuelUsed || 0} L`}
+          value={`${analytics?.totalFuelUsed || 0} ${tr('L')}`}
           subtext={tr('₮{a} spent', { a: analytics?.totalFuelCost?.toLocaleString() || 0 })}
           icon={Fuel}
           color="#06b6d4"
@@ -341,7 +341,7 @@ export default function VehicleDetails({ vehicleId, onBack }) {
                     <tr key={f._id}>
                       <td><strong>{f.fuelRecordId}</strong></td>
                       <td>{new Date(f.date).toLocaleDateString()}</td>
-                      <td>{f.quantity} L</td>
+                      <td>{f.quantity} {tr('L')}</td>
                       <td>₮{f.pricePerLiter}</td>
                       <td><strong>₮{f.totalCost?.toLocaleString()}</strong></td>
                       <td>{f.odometerReading?.toLocaleString()} {tr("km")}</td>
@@ -415,7 +415,7 @@ export default function VehicleDetails({ vehicleId, onBack }) {
                     <tr key={e._id}>
                       <td><strong>{e.expenseId}</strong></td>
                       <td><span className="badge badge-ontrip">{tr(e.category)}</span></td>
-                      <td>{e.description}</td>
+                      <td>{tr(e.description)}</td>
                       <td>{new Date(e.date).toLocaleDateString()}</td>
                       <td><strong>₮{e.amount?.toLocaleString()}</strong></td>
                       <td>{tr(e.paymentMethod)}</td>

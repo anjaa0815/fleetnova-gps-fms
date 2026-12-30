@@ -49,7 +49,7 @@ const fuelSchema = new mongoose.Schema(
     fuelStation: {
       type: String,
       trim: true,
-      default: 'Authorized Station'
+      default: ''
     },
     driver: {
       type: mongoose.Schema.Types.ObjectId,

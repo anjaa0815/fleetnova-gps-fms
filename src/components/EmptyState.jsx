@@ -1,5 +1,6 @@
 import React from 'react';
 import { Inbox } from 'lucide-react';
+import { useT } from '../i18n/LanguageContext.jsx';
 
 export default function EmptyState({
   title = 'No records found',
@@ -8,13 +9,14 @@ export default function EmptyState({
   onAction,
   icon: Icon = Inbox
 }) {
+  const { tr } = useT();
   return (
     <div className="empty-state">
       <div className="empty-icon-box">
         <Icon size={28} />
       </div>
-      <h4 className="empty-title">{title}</h4>
-      <p className="empty-desc">{description}</p>
+      <h4 className="empty-title">{tr(title)}</h4>
+      <p className="empty-desc">{tr(description)}</p>
       {actionText && onAction && (
         <button className="btn btn-primary btn-sm" onClick={onAction}>
           {actionText}

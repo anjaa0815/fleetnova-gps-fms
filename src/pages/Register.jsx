@@ -174,7 +174,7 @@ export default function Register({ onSwitchToLogin }) {
                     type="text"
                     className="form-control"
                     style={{ paddingLeft: '38px' }}
-                    placeholder="+91 98000 00000"
+                    placeholder="9911 2233"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                   />

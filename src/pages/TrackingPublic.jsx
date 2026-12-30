@@ -99,7 +99,7 @@ export default function TrackingPublic({ token }) {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 700, fontSize: '1.05rem' }}>
             <Truck size={18} /> {data.vehicle.plate}
-            {data.cargoType && <span style={{ fontWeight: 400, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>· {data.cargoType}</span>}
+            {data.cargoType && <span style={{ fontWeight: 400, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>· {tr(data.cargoType)}</span>}
           </div>
           <span style={{ padding: '0.2rem 0.7rem', borderRadius: '999px', fontSize: '0.8rem', fontWeight: 600, background: `${statusColor}22`, color: statusColor }}>{statusText}</span>
         </div>
@@ -113,7 +113,7 @@ export default function TrackingPublic({ token }) {
               <div>
                 <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>{tr('Estimated arrival in')}</div>
                 <div style={{ fontSize: '1.4rem', fontWeight: 800 }}>{etaText}</div>
-                {data.remainingKm !== null && <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>~{data.remainingKm} km</div>}
+                {data.remainingKm !== null && <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>~{data.remainingKm} {tr('km')}</div>}
               </div>
             )}
             {pos && (

@@ -163,7 +163,7 @@ export default function TrackHistoryModal({ device, onClose }) {
       ) : (
         <>
           <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap', fontSize: '0.85rem', marginBottom: '0.75rem', color: 'var(--text-secondary)' }}>
-            <span><strong style={{ color: 'var(--text-primary)' }}>{data?.distanceKm ?? 0} km</strong> {tr('travelled')}</span>
+            <span><strong style={{ color: 'var(--text-primary)' }}>{data?.distanceKm ?? 0} {tr('km')}</strong> {tr('travelled')}</span>
             <span><strong style={{ color: 'var(--text-primary)' }}>{data?.totalPoints ?? 0}</strong> {tr('GPS points')}</span>
             {first && <span>{tr('From')}: {new Date(first.timestamp).toLocaleString()}</span>}
             {last && <span>{tr('To')}: {new Date(last.timestamp).toLocaleString()}</span>}

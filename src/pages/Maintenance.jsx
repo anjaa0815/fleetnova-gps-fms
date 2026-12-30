@@ -48,7 +48,7 @@ export default function Maintenance() {
     description: '',
     serviceDate: new Date().toISOString().split('T')[0],
     nextServiceDate: new Date(Date.now() + 90 * 86400000).toISOString().split('T')[0],
-    cost: 5000,
+    cost: '',
     serviceCenter: '',
     status: 'Scheduled',
     notes: ''
@@ -370,11 +370,11 @@ export default function Maintenance() {
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title={editingRecord ? `Update Service Job: ${editingRecord.maintenanceId}` : 'Schedule Vehicle Maintenance'}
+        title={editingRecord ? tr('Update Service Job: {id}', { id: editingRecord.maintenanceId }) : tr('Schedule Vehicle Maintenance')}
       >
         {actionError && (
           <div style={{ padding: '0.75rem', backgroundColor: 'rgba(244, 63, 94, 0.15)', color: '#fb7185', marginBottom: '1rem', borderRadius: 'var(--radius-md)' }}>
-            {actionError}
+            {tr(actionError)}
           </div>
         )}
 

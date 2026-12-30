@@ -130,7 +130,7 @@ export default function DriverDetails({ driverId, onBack }) {
         />
         <StatCard
           title={tr("Distance Covered")}
-          value={`${performance.totalDistanceKm?.toLocaleString() || 0} km`}
+          value={`${performance.totalDistanceKm?.toLocaleString() || 0} ${tr('km')}`}
           subtext={tr("Highway & city transit")}
           icon={Truck}
           color="#06b6d4"

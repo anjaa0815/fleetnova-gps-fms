@@ -152,7 +152,7 @@ export default function Dashboard({ onNavigate }) {
         />
         <StatCard
           title={tr("Avg Fuel Efficiency")}
-          value={`${cards.avgFuelEfficiency} km/L`}
+          value={`${cards.avgFuelEfficiency} ${tr('km/L')}`}
           subtext={tr("Commercial fleet baseline")}
           icon={TrendingUp}
           color="#10b981"
@@ -426,7 +426,7 @@ export default function Dashboard({ onNavigate }) {
             <div style={{ padding: '0.85rem', borderRadius: 'var(--radius-md)', backgroundColor: 'var(--bg-secondary)' }}>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{tr("TOTAL FUEL DISPENSED")}</div>
               <div style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--accent-cyan)' }}>
-                {fuelOverview.totalConsumed.toLocaleString()} L
+                {fuelOverview.totalConsumed.toLocaleString()} {tr('L')}
               </div>
             </div>
             <div style={{ padding: '0.85rem', borderRadius: 'var(--radius-md)', backgroundColor: 'var(--bg-secondary)' }}>
@@ -457,7 +457,7 @@ export default function Dashboard({ onNavigate }) {
                     }}
                   />
                 </div>
-                <span style={{ width: '60px', textAlign: 'right', color: 'var(--text-secondary)' }}>{item.value} L</span>
+                <span style={{ width: '60px', textAlign: 'right', color: 'var(--text-secondary)' }}>{item.value} {tr('L')}</span>
               </div>
             ))}
           </div>

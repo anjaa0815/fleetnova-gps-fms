@@ -149,14 +149,14 @@ export default function Notifications() {
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem' }}>
                     <div style={{ fontWeight: 700, fontSize: '0.925rem', color: 'var(--text-primary)' }}>
-                      {n.titleKey ? tr(n.titleKey, n.params) : n.title}
+                      {n.titleKey ? tr(n.titleKey, n.params) : tr(n.title)}
                     </div>
                     <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
                       {new Date(n.createdAt).toLocaleString()}
                     </span>
                   </div>
                   <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: '0.25rem', lineHeight: 1.4 }}>
-                    {n.messageKey ? tr(n.messageKey, n.params) : n.message}
+                    {n.messageKey ? tr(n.messageKey, n.params) : tr(n.message)}
                   </div>
                 </div>
 

@@ -262,7 +262,7 @@ export default function Vehicles({ onSelectVehicle }) {
                   setDeleteConfirmOpen(true);
                 }}
                 disabled={v.status === 'On Trip'}
-                title={v.status === 'On Trip' ? 'Cannot delete vehicle currently on trip' : 'Delete Vehicle'}
+                title={v.status === 'On Trip' ? tr('Cannot delete vehicle currently on trip') : tr('Delete Vehicle')}
               >
                 <Trash2 size={14} />
               </button>
@@ -388,7 +388,7 @@ export default function Vehicles({ onSelectVehicle }) {
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title={editingVehicle ? `Edit Vehicle (${editingVehicle.registrationNumber})` : 'Register New Vehicle'}
+        title={editingVehicle ? tr('Edit Vehicle ({name})', { name: editingVehicle.registrationNumber }) : tr('Register New Vehicle')}
       >
         {actionError && (
           <div
@@ -402,7 +402,7 @@ export default function Vehicles({ onSelectVehicle }) {
               marginBottom: '1rem'
             }}
           >
-            {actionError}
+            {tr(actionError)}
           </div>
         )}
 

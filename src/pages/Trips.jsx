@@ -114,7 +114,7 @@ export default function Trips() {
     startDate: new Date().toISOString().split('T')[0] + 'T09:00',
     expectedEndDate: new Date(Date.now() + 2 * 86400000).toISOString().split('T')[0] + 'T18:00',
     distance: 100,
-    purpose: 'Commercial Cargo Freight',
+    purpose: tr('Cargo Delivery'),
     cargoType: 'General cargo',
     sourceGeofence: '',
     destinationGeofence: '',
@@ -469,7 +469,7 @@ export default function Trips() {
               marginBottom: '1rem'
             }}
           >
-            {actionError}
+            {tr(actionError)}
           </div>
         )}
 
@@ -683,12 +683,12 @@ export default function Trips() {
       <Modal
         isOpen={completeModalOpen}
         onClose={() => setCompleteModalOpen(false)}
-        title={`Complete Delivery: ${activeTripToComplete?.tripId}`}
+        title={tr('Complete Delivery: {id}', { id: activeTripToComplete?.tripId })}
         maxWidth="500px"
       >
         {actionError && (
           <div style={{ padding: '0.75rem', backgroundColor: 'rgba(244, 63, 94, 0.15)', color: '#fb7185', marginBottom: '1rem', borderRadius: 'var(--radius-md)' }}>
-            {actionError}
+            {tr(actionError)}
           </div>
         )}
 
@@ -754,7 +754,7 @@ export default function Trips() {
         <Modal
           isOpen={!!selectedTripDetails}
           onClose={() => setSelectedTripDetails(null)}
-          title={`Trip Details: ${selectedTripDetails.tripId}`}
+          title={tr('Trip Details: {id}', { id: selectedTripDetails.tripId })}
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', fontSize: '0.875rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: 'var(--bg-secondary)', padding: '1rem', borderRadius: 'var(--radius-md)' }}>

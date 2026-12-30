@@ -146,7 +146,7 @@ export default function Expenses() {
             {tr(e.category)}
           </span>
           <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-            {e.description}
+            {tr(e.description)}
           </div>
         </div>
       )
@@ -323,7 +323,7 @@ export default function Expenses() {
       >
         {actionError && (
           <div style={{ padding: '0.75rem', backgroundColor: 'rgba(244, 63, 94, 0.15)', color: '#fb7185', marginBottom: '1rem', borderRadius: 'var(--radius-md)' }}>
-            {actionError}
+            {tr(actionError)}
           </div>
         )}
 

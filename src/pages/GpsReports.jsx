@@ -188,12 +188,12 @@ export default function GpsReports() {
                 `${summary.idlePercent}%`,
                 `${tr('about {liters} litres of fuel', { liters: summary.idleFuelLiters })}${summary.idleFuelCost ? ` · ${summary.idleFuelCost.toLocaleString()} ₮` : ''}`
               )}
-              {card(tr('Fuel purchased'), `${summary.fuelLiters} L`, summary.kmPerLiter ? `${summary.kmPerLiter} ${tr('km/L')}` : '—')}
+              {card(tr('Fuel purchased'), `${summary.fuelLiters} ${tr('L')}`, summary.kmPerLiter ? `${summary.kmPerLiter} ${tr('km/L')}` : '—')}
               {summary.sensorVehicles > 0 &&
                 card(
                   tr('Fuel burnt (sensor)'),
-                  `${summary.sensorConsumedL} L`,
-                  `${tr('Refuelled')}: ${summary.sensorRefuelL} L · ${tr('Drained')}: ${summary.sensorDrainL} L`
+                  `${summary.sensorConsumedL} ${tr('L')}`,
+                  `${tr('Refuelled')}: ${summary.sensorRefuelL} ${tr('L')} · ${tr('Drained')}: ${summary.sensorDrainL} ${tr('L')}`
                 )}
             </div>
 
@@ -204,7 +204,7 @@ export default function GpsReports() {
               </h3>
               <div style={{ display: 'flex', alignItems: 'flex-end', gap: '4px', height: '160px', overflowX: 'auto' }}>
                 {data.daily.map((d) => (
-                  <div key={d.date} title={`${d.date}: ${d.distanceKm} km`} style={{ flex: '1 0 18px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', height: '100%' }}>
+                  <div key={d.date} title={`${d.date}: ${d.distanceKm} ${tr('km')}`} style={{ flex: '1 0 18px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', height: '100%' }}>
                     <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>{d.distanceKm > 0 ? Math.round(d.distanceKm) : ''}</div>
                     <div style={{ width: '100%', maxWidth: '36px', height: `${Math.max((d.distanceKm / maxDaily) * 120, d.distanceKm > 0 ? 3 : 1)}px`, backgroundColor: d.distanceKm > 0 ? 'var(--primary)' : 'var(--border-subtle)', borderRadius: '3px 3px 0 0' }} />
                     <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', marginTop: '4px' }}>{d.date.slice(5)}</div>
@@ -367,7 +367,7 @@ export default function GpsReports() {
                             {v.fuelSensor ? (
                               <>
                                 {v.fuelSensor.consumedL} L{v.sensorLPer100 ? ` · ${v.sensorLPer100} ${tr('L/100 km')}` : ''}
-                                {v.fuelSensor.drainCount > 0 && <div style={{ fontSize: '0.72rem', color: '#fb7185' }}>{tr('Drained')}: {v.fuelSensor.drainL} L</div>}
+                                {v.fuelSensor.drainCount > 0 && <div style={{ fontSize: '0.72rem', color: '#fb7185' }}>{tr('Drained')}: {v.fuelSensor.drainL} {tr('L')}</div>}
                               </>
                             ) : '—'}
                           </td>

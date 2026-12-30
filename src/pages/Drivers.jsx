@@ -248,7 +248,7 @@ export default function Drivers({ onSelectDriver }) {
                   setDeleteConfirmOpen(true);
                 }}
                 disabled={d.status === 'On Trip'}
-                title={d.status === 'On Trip' ? 'Cannot delete driver on active trip' : 'Delete Driver'}
+                title={d.status === 'On Trip' ? tr('Cannot delete driver on active trip') : tr('Delete Driver')}
               >
                 <Trash2 size={14} />
               </button>
@@ -325,7 +325,7 @@ export default function Drivers({ onSelectDriver }) {
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title={editingDriver ? `Edit Driver (${editingDriver.name})` : 'Register New Fleet Driver'}
+        title={editingDriver ? tr('Edit Driver ({name})', { name: editingDriver.name }) : tr('Register New Fleet Driver')}
       >
         {actionError && (
           <div
@@ -339,7 +339,7 @@ export default function Drivers({ onSelectDriver }) {
               marginBottom: '1rem'
             }}
           >
-            {actionError}
+            {tr(actionError)}
           </div>
         )}
 
@@ -375,7 +375,7 @@ export default function Drivers({ onSelectDriver }) {
               <input
                 type="text"
                 className="form-control"
-                placeholder="+91 98250 33441"
+                placeholder="9911 2233"
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                 required
