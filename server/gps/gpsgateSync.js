@@ -3,7 +3,7 @@
 import { DataEngine } from '../models/dataEngine.js';
 import { runWithTenant, runAsSystem } from '../middleware/tenantContext.js';
 import { createOrganizationWithAdmin } from '../services/organizationService.js';
-import { fetchStatuses, fetchUsers, gpsgateConfigured, gpsgateSettings } from '../services/gpsgateClient.js';
+import { fetchStatuses, fetchUsers, gpsgateConfigured, gpsgateSettings, parseUtc } from '../services/gpsgateClient.js';
 import { ingestRecords, validateRecord } from './ingestion.js';
 
 const USERS_REFRESH_MS = 10 * 60 * 1000;
@@ -12,13 +12,7 @@ const SPEED_TO_KMH = { ms: 3.6, kmh: 1, knots: 1.852 };
 
 const idOf = (ref) => String(ref?._id || ref || '');
 
-// GpsGate times are UTC; a missing zone must not be read as local time. Year 1 means "never".
-export function parseUtc(value) {
-  if (!value || String(value).startsWith('0001')) return null;
-  const text = String(value);
-  const date = new Date(/(z|[+-]\d\d:?\d\d)$/i.test(text) ? text : `${text}Z`);
-  return Number.isNaN(date.getTime()) ? null : date;
-}
+export { parseUtc };
 
 export function findVariables(variables, env = process.env) {
   const list = Array.isArray(variables) ? variables : [];

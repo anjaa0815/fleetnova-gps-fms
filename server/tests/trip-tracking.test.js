@@ -9,7 +9,7 @@ import { encodeAvlPacket, encodeLogin } from '../gps/protocols/teltonika.js';
 import { areaOf } from '../gps/tripAreas.js';
 import { dbEnv } from './dbEnv.js';
 
-const HTTP_PORT = 3300 + Math.floor(Math.random() * 90);
+const HTTP_PORT = 9300 + Math.floor(Math.random() * 90);
 const TCP_PORT = 6300 + Math.floor(Math.random() * 90);
 const BASE = `http://127.0.0.1:${HTTP_PORT}/api`;
 const DATA_FILE = path.join(os.tmpdir(), `fleetnova-trip-tracking-test-${process.pid}.json`);

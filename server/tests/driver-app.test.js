@@ -6,8 +6,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { dbEnv } from './dbEnv.js';
 
-const HTTP_PORT = 3700 + Math.floor(Math.random() * 90);
-const TCP_PORT = 7000 + Math.floor(Math.random() * 90);
+const HTTP_PORT = 9000 + Math.floor(Math.random() * 90);
+const TCP_PORT = 9100 + Math.floor(Math.random() * 90);
 const BASE = `http://127.0.0.1:${HTTP_PORT}/api`;
 const DATA_FILE = path.join(os.tmpdir(), `fleetnova-driver-app-test-${process.pid}.json`);
 let server;

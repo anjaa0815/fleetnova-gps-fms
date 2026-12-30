@@ -17,6 +17,14 @@ export const gpsgateConfigured = () => {
   return Boolean(username && password) && process.env.GPSGATE_ENABLED !== 'false';
 };
 
+// GpsGate times are UTC; a missing zone must not be read as local time. Year 1 means "never".
+export function parseUtc(value) {
+  if (!value || String(value).startsWith('0001')) return null;
+  const text = String(value);
+  const date = new Date(/(z|[+-]\d\d:?\d\d)$/i.test(text) ? text : `${text}Z`);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
 let session = null; // { key, token, fetchedAt }
 
 async function request(url, options) {
@@ -45,14 +53,14 @@ async function login(settings) {
   return token;
 }
 
-async function get(route) {
+async function get(route, prefix) {
   const settings = gpsgateSettings();
   const key = `${settings.baseUrl}|${settings.appId}|${settings.username}`;
   const fetchOnce = async (fresh) => {
     if (fresh || !session || session.key !== key || Date.now() - session.fetchedAt > TOKEN_TTL_MS) {
       session = { key, token: await login(settings), fetchedAt: Date.now() };
     }
-    return request(`${settings.baseUrl}/applications/${settings.appId}${route}`, {
+    return request(`${settings.baseUrl}${prefix ?? `/applications/${settings.appId}`}${route}`, {
       method: 'GET',
       headers: { Authorization: session.token, Accept: 'application/json' }
     });
@@ -81,3 +89,6 @@ async function getAll(route) {
 
 export const fetchUsers = () => getAll('/users');
 export const fetchStatuses = () => getAll('/usersstatus');
+// The application (customer) the settings point at, and every application this login may see
+export const fetchApplication = () => get('');
+export const fetchApplications = () => get('', '/applications');

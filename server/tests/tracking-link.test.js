@@ -8,7 +8,7 @@ import path from 'node:path';
 import { encodeAvlPacket, encodeLogin } from '../gps/protocols/teltonika.js';
 import { dbEnv } from './dbEnv.js';
 
-const HTTP_PORT = 3600 + Math.floor(Math.random() * 90);
+const HTTP_PORT = 8900 + Math.floor(Math.random() * 90);
 const TCP_PORT = 6900 + Math.floor(Math.random() * 90);
 const BASE = `http://127.0.0.1:${HTTP_PORT}/api`;
 const DATA_FILE = path.join(os.tmpdir(), `fleetnova-tracking-link-test-${process.pid}.json`);
