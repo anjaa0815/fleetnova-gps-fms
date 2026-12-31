@@ -65,28 +65,28 @@ export default function Analytics() {
           value={`${utilizationRate}%`}
           subtext={tr('{a} active of {b} vehicles', { a: cards.activeVehicles, b: cards.totalVehicles })}
           icon={Activity}
-          color="#3b82f6"
+          color="var(--text-info)"
         />
         <StatCard
           title={tr("Avg Fuel Efficiency")}
           value={`${cards.avgFuelEfficiency} ${tr('km/L')}`}
           subtext={tr("Calculated across all dispatches")}
           icon={Fuel}
-          color="#06b6d4"
+          color="var(--accent-cyan)"
         />
         <StatCard
           title={tr("Gross Operating Cost")}
           value={`₮${cards.totalExpenses.toLocaleString()}`}
           subtext={tr("Financial year to date")}
           icon={Receipt}
-          color="#8b5cf6"
+          color="var(--accent-purple)"
         />
         <StatCard
           title={tr("Workshop Maintenance Ratio")}
           value={`${cards.totalVehicles ? Math.round((cards.maintenanceVehicles / cards.totalVehicles) * 100) : 0}%`}
           subtext={tr('{a} under scheduled repair', { a: cards.maintenanceVehicles })}
           icon={Wrench}
-          color="#f59e0b"
+          color="var(--accent-amber)"
         />
       </div>
 
@@ -112,7 +112,7 @@ export default function Analytics() {
 
               <div style={{ padding: '0.85rem', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--radius-md)' }}>
                 <div style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>{tr("DOWNTIME RATIO")}</div>
-                <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#fb7185' }}>
+                <div style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-danger)' }}>
                   {cards.totalVehicles ? Math.round((cards.maintenanceVehicles / cards.totalVehicles) * 100) : 0}%
                 </div>
                 <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{tr("Off-road for workshop service")}</div>
@@ -155,13 +155,13 @@ export default function Analytics() {
 
               <div style={{ padding: '0.85rem', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--radius-md)', textAlign: 'center' }}>
                 <div style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>{tr("ON HIGHWAY")}</div>
-                <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#3b82f6' }}>{cards.activeTrips}</div>
+                <div style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-info)' }}>{cards.activeTrips}</div>
                 <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{tr("Active Dispatches")}</div>
               </div>
 
               <div style={{ padding: '0.85rem', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--radius-md)', textAlign: 'center' }}>
                 <div style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>{tr("STANDBY POOL")}</div>
-                <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#10b981' }}>{cards.availableDrivers}</div>
+                <div style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--accent-emerald)' }}>{cards.availableDrivers}</div>
                 <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{tr("Ready for routes")}</div>
               </div>
             </div>
@@ -173,7 +173,7 @@ export default function Analytics() {
                   {cards.totalDrivers ? Math.round((cards.activeTrips / cards.totalDrivers) * 100) : 0}%
                 </span>
               </div>
-              <div style={{ height: '8px', backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: '9999px', overflow: 'hidden' }}>
+              <div style={{ height: '8px', backgroundColor: 'var(--overlay)', borderRadius: '9999px', overflow: 'hidden' }}>
                 <div
                   style={{
                     height: '100%',
@@ -291,7 +291,7 @@ export default function Analytics() {
                 <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                   ₮{m.totalExpense > 0 ? `${Math.round(m.totalExpense / 1000)}k` : '0'}
                 </div>
-                <div style={{ width: '42px', height: '140px', display: 'flex', alignItems: 'flex-end', backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 'var(--radius-sm)', padding: '2px' }}>
+                <div style={{ width: '42px', height: '140px', display: 'flex', alignItems: 'flex-end', backgroundColor: 'var(--overlay)', borderRadius: 'var(--radius-sm)', padding: '2px' }}>
                   <div
                     style={{
                       width: '100%',

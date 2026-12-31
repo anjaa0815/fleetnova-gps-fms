@@ -166,7 +166,7 @@ export default function Settings() {
             padding: '0.85rem 1rem',
             backgroundColor: 'rgba(16, 185, 129, 0.15)',
             border: '1px solid rgba(16, 185, 129, 0.3)',
-            color: '#34d399',
+            color: 'var(--text-success)',
             borderRadius: 'var(--radius-md)',
             fontSize: '0.875rem',
             display: 'flex',
@@ -217,12 +217,12 @@ export default function Settings() {
           </div>
 
           {orgMessage && (
-            <div style={{ padding: '0.75rem 1rem', marginBottom: '1rem', backgroundColor: 'rgba(16, 185, 129, 0.15)', color: '#34d399', borderRadius: 'var(--radius-md)', fontSize: '0.85rem' }}>
+            <div style={{ padding: '0.75rem 1rem', marginBottom: '1rem', backgroundColor: 'rgba(16, 185, 129, 0.15)', color: 'var(--text-success)', borderRadius: 'var(--radius-md)', fontSize: '0.85rem' }}>
               {orgMessage}
             </div>
           )}
           {orgError && (
-            <div style={{ padding: '0.75rem 1rem', marginBottom: '1rem', backgroundColor: 'rgba(244, 63, 94, 0.15)', color: '#fb7185', borderRadius: 'var(--radius-md)', fontSize: '0.85rem' }}>
+            <div style={{ padding: '0.75rem 1rem', marginBottom: '1rem', backgroundColor: 'rgba(244, 63, 94, 0.15)', color: 'var(--text-danger)', borderRadius: 'var(--radius-md)', fontSize: '0.85rem' }}>
               {orgError}
             </div>
           )}
@@ -419,7 +419,7 @@ export default function Settings() {
       <Modal isOpen={isUserModalOpen} onClose={() => setIsUserModalOpen(false)} title={tr("Add User")}>
         <form onSubmit={handleCreateUser}>
           {userError && (
-            <div style={{ padding: '0.75rem 1rem', marginBottom: '1rem', backgroundColor: 'rgba(244, 63, 94, 0.15)', color: '#fb7185', borderRadius: 'var(--radius-md)', fontSize: '0.85rem' }}>
+            <div style={{ padding: '0.75rem 1rem', marginBottom: '1rem', backgroundColor: 'rgba(244, 63, 94, 0.15)', color: 'var(--text-danger)', borderRadius: 'var(--radius-md)', fontSize: '0.85rem' }}>
               {userError}
             </div>
           )}

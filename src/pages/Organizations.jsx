@@ -138,7 +138,7 @@ export default function Organizations() {
       </div>
 
       {error && (
-        <div style={{ padding: '0.85rem 1rem', borderRadius: 'var(--radius-md)', backgroundColor: 'rgba(244, 63, 94, 0.15)', color: '#fb7185', fontSize: '0.875rem' }}>
+        <div style={{ padding: '0.85rem 1rem', borderRadius: 'var(--radius-md)', backgroundColor: 'rgba(244, 63, 94, 0.15)', color: 'var(--text-danger)', fontSize: '0.875rem' }}>
           {error}
         </div>
       )}
@@ -245,7 +245,7 @@ export default function Organizations() {
         {renaming && (
           <form onSubmit={handleRename}>
             {renaming.error && (
-              <div style={{ padding: '0.75rem 1rem', borderRadius: 'var(--radius-md)', backgroundColor: 'rgba(244, 63, 94, 0.15)', color: '#fb7185', fontSize: '0.85rem', marginBottom: '1rem' }}>
+              <div style={{ padding: '0.75rem 1rem', borderRadius: 'var(--radius-md)', backgroundColor: 'rgba(244, 63, 94, 0.15)', color: 'var(--text-danger)', fontSize: '0.85rem', marginBottom: '1rem' }}>
                 {renaming.error}
               </div>
             )}
@@ -267,7 +267,7 @@ export default function Organizations() {
       <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title={tr('New Organization')}>
         <form onSubmit={handleCreate}>
           {formError && (
-            <div style={{ padding: '0.75rem 1rem', borderRadius: 'var(--radius-md)', backgroundColor: 'rgba(244, 63, 94, 0.15)', color: '#fb7185', fontSize: '0.85rem', marginBottom: '1rem' }}>
+            <div style={{ padding: '0.75rem 1rem', borderRadius: 'var(--radius-md)', backgroundColor: 'rgba(244, 63, 94, 0.15)', color: 'var(--text-danger)', fontSize: '0.85rem', marginBottom: '1rem' }}>
               {formError}
             </div>
           )}

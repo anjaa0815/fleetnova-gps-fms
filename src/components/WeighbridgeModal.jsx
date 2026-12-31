@@ -133,7 +133,7 @@ export default function WeighbridgeModal({ trip, onClose, onChanged, canDelete =
           <div><span>{tr('Received at the destination')}</span><strong>{formatKg(summary.receivedKg, units)}</strong></div>
           <div>
             <span>{tr('Shortage')}</span>
-            <strong style={{ color: summary.shortagePct > 0.5 ? '#fb7185' : undefined }}>
+            <strong style={{ color: summary.shortagePct > 0.5 ? 'var(--text-danger)' : undefined }}>
               {summary.shortageKg === null ? '-' : `${formatKg(summary.shortageKg, units)} · ${summary.shortagePct ?? 0}%`}
             </strong>
           </div>

@@ -55,7 +55,7 @@ export default function VehicleDetails({ vehicleId, onBack }) {
   if (error || !vehicle) {
     return (
       <div className="card" style={{ textAlign: 'center', padding: '3rem' }}>
-        <AlertTriangle size={40} color="#fb7185" style={{ margin: '0 auto 1rem auto' }} />
+        <AlertTriangle size={40} color="var(--text-danger)" style={{ margin: '0 auto 1rem auto' }} />
         <h3>{tr("Vehicle Record Not Found")}</h3>
         <p style={{ color: 'var(--text-secondary)', margin: '0.5rem 0 1.5rem 0' }}>{error}</p>
         <button className="btn btn-secondary" onClick={onBack}>
@@ -111,7 +111,7 @@ export default function VehicleDetails({ vehicleId, onBack }) {
                 borderRadius: 'var(--radius-md)',
                 backgroundColor: w.type === 'danger' ? 'rgba(244, 63, 94, 0.15)' : 'rgba(245, 158, 11, 0.15)',
                 border: w.type === 'danger' ? '1px solid rgba(244, 63, 94, 0.3)' : '1px solid rgba(245, 158, 11, 0.3)',
-                color: w.type === 'danger' ? '#fb7185' : '#fbbf24',
+                color: w.type === 'danger' ? 'var(--text-danger)' : 'var(--text-warning)',
                 fontSize: '0.875rem',
                 display: 'flex',
                 alignItems: 'center',
@@ -133,7 +133,7 @@ export default function VehicleDetails({ vehicleId, onBack }) {
           value={analytics?.totalTrips || 0}
           subtext={tr('{a} km logged', { a: analytics?.totalDistance?.toLocaleString() || 0 })}
           icon={Navigation}
-          color="#3b82f6"
+          color="var(--text-info)"
           {...(canTrack ? { onIconClick: () => setShowLocation(true), iconTitle: tr('Show location') } : {})}
         />
         <StatCard
@@ -141,21 +141,21 @@ export default function VehicleDetails({ vehicleId, onBack }) {
           value={`${analytics?.totalFuelUsed || 0} ${tr('L')}`}
           subtext={tr('₮{a} spent', { a: analytics?.totalFuelCost?.toLocaleString() || 0 })}
           icon={Fuel}
-          color="#06b6d4"
+          color="var(--accent-cyan)"
         />
         <StatCard
           title={tr("Maintenance Cost")}
           value={`₮${analytics?.totalMaintenanceCost?.toLocaleString() || 0}`}
           subtext={tr('{a} service logs', { a: maintenance.length })}
           icon={Wrench}
-          color="#f59e0b"
+          color="var(--accent-amber)"
         />
         <StatCard
           title={tr("Total Operating Cost")}
           value={`₮${analytics?.totalExpenses?.toLocaleString() || 0}`}
           subtext={tr("Fuel + Repair + Tolls")}
           icon={Receipt}
-          color="#8b5cf6"
+          color="var(--accent-purple)"
         />
       </div>
 

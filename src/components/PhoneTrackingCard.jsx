@@ -31,10 +31,10 @@ export default function PhoneTrackingCard() {
   return (
     <div className="card phone-tracking" style={{ borderColor: good ? 'rgba(16,185,129,0.4)' : undefined }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.7rem' }}>
-        <Smartphone size={20} color={good ? '#10b981' : 'var(--text-muted)'} />
+        <Smartphone size={20} color={good ? 'var(--accent-emerald)' : 'var(--text-muted)'} />
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>{tr("My phone is the vehicle's GPS")}</div>
-          <div style={{ fontSize: '0.78rem', color: status === 'denied' ? '#fb7185' : 'var(--text-secondary)' }}>{line}</div>
+          <div style={{ fontSize: '0.78rem', color: status === 'denied' ? 'var(--text-danger)' : 'var(--text-secondary)' }}>{line}</div>
         </div>
         <button type="button" role="switch" aria-checked={on} onClick={toggle} className={`switch ${on ? 'on' : ''}`} aria-label={tr("Share my location")}>
           <span />

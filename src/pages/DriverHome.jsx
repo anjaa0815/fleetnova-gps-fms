@@ -36,7 +36,7 @@ export default function DriverHome({ onNavigate }) {
   if (!data.linked) {
     return (
       <div className="card" style={{ textAlign: 'center', padding: '2rem 1rem' }}>
-        <AlertTriangle size={32} color="#f59e0b" />
+        <AlertTriangle size={32} color="var(--accent-amber)" />
         <h3 style={{ margin: '0.75rem 0 0.35rem' }}>{tr("Your login is not linked to a driver profile")}</h3>
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
           {tr("Ask your manager to add you in Drivers with the same email as your login.")}
@@ -59,7 +59,7 @@ export default function DriverHome({ onNavigate }) {
 
       {driver.licenseDaysLeft !== null && driver.licenseDaysLeft <= 30 && (
         <div className="card" style={{ borderColor: 'rgba(245,158,11,0.5)', background: 'rgba(245,158,11,0.08)', display: 'flex', gap: '0.6rem', alignItems: 'center' }}>
-          <AlertTriangle size={18} color="#f59e0b" />
+          <AlertTriangle size={18} color="var(--accent-amber)" />
           <span style={{ fontSize: '0.85rem' }}>
             {driver.licenseDaysLeft < 0 ? tr("Your driving licence has expired") : tr("Your driving licence expires in {n} days", { n: driver.licenseDaysLeft })}
           </span>
@@ -78,7 +78,7 @@ export default function DriverHome({ onNavigate }) {
           <div style={{ textAlign: 'right', fontSize: '0.8rem' }}>
             {position ? (
               <>
-                <div style={{ color: position.online ? '#10b981' : '#f59e0b', display: 'flex', gap: '0.3rem', alignItems: 'center', justifyContent: 'flex-end' }}>
+                <div style={{ color: position.online ? 'var(--accent-emerald)' : 'var(--accent-amber)', display: 'flex', gap: '0.3rem', alignItems: 'center', justifyContent: 'flex-end' }}>
                   {position.online ? <Signal size={14} /> : <SignalZero size={14} />} {position.online ? tr("GPS online") : tr("GPS offline")}
                 </div>
                 <div style={{ color: 'var(--text-secondary)' }}><Gauge size={12} /> {position.speed} {tr('km/h')} · {new Date(position.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>

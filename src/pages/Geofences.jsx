@@ -150,7 +150,7 @@ export default function Geofences() {
         </button>
       </div>
 
-      {error && <div style={{ ...boxStyle, backgroundColor: 'rgba(244, 63, 94, 0.15)', color: '#fb7185' }}>{error}</div>}
+      {error && <div style={{ ...boxStyle, backgroundColor: 'rgba(244, 63, 94, 0.15)', color: 'var(--text-danger)' }}>{error}</div>}
 
       <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap', alignItems: 'flex-start' }}>
         {/* List + editor */}

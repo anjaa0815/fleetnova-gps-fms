@@ -17,7 +17,7 @@ const msg = (kind) => ({
   borderRadius: 'var(--radius-md)',
   fontSize: '0.85rem',
   backgroundColor: kind === 'ok' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(244, 63, 94, 0.15)',
-  color: kind === 'ok' ? '#34d399' : '#fb7185'
+  color: kind === 'ok' ? 'var(--text-success)' : 'var(--text-danger)'
 });
 
 // Organization-level switches for sending alerts by email / SMS, provider status and a delivery log.

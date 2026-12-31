@@ -68,13 +68,13 @@ export default function Notifications() {
   });
 
   const getIcon = (type) => {
-    if (type === 'sos') return <Siren size={20} color="#ef4444" />;
-    if (type === 'speeding') return <ShieldAlert size={20} color="#fb7185" />;
-    if (type.startsWith('geofence')) return <MapPin size={20} color="#a78bfa" />;
-    if (type.includes('overdue')) return <ShieldAlert size={20} color="#fb7185" />;
-    if (type.includes('expiry') || type.includes('due')) return <AlertTriangle size={20} color="#fbbf24" />;
-    if (type.includes('trip')) return <Calendar size={20} color="#60a5fa" />;
-    return <Info size={20} color="#34d399" />;
+    if (type === 'sos') return <Siren size={20} color="var(--text-danger)" />;
+    if (type === 'speeding') return <ShieldAlert size={20} color="var(--text-danger)" />;
+    if (type.startsWith('geofence')) return <MapPin size={20} color="var(--text-violet)" />;
+    if (type.includes('overdue')) return <ShieldAlert size={20} color="var(--text-danger)" />;
+    if (type.includes('expiry') || type.includes('due')) return <AlertTriangle size={20} color="var(--text-warning)" />;
+    if (type.includes('trip')) return <Calendar size={20} color="var(--text-info)" />;
+    return <Info size={20} color="var(--text-success)" />;
   };
 
   const unreadCount = notifications.filter(n => !n.isRead).length;

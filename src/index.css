@@ -7,13 +7,79 @@
   --font-sans: 'Inter Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
 
-  /* Color Palette */
+  /* Color Palette: the light theme (default). The dark set is below, under [data-theme="dark"] */
+  color-scheme: light;
+  --bg-primary: #eef1f6;
+  --bg-secondary: #f6f8fb;
+  --bg-card: #ffffff;
+  --bg-card-hover: #edf1f7;
+  --bg-glass: rgba(255, 255, 255, 0.85);
+  --bg-bar: rgba(255, 255, 255, 0.96);
+  --bg-inset: #edf1f7;
+  --overlay: rgba(15, 23, 42, 0.05);
+  --backdrop: rgba(15, 23, 42, 0.45);
+  --border-subtle: rgba(15, 23, 42, 0.12);
+  --border-strong: rgba(15, 23, 42, 0.22);
+  --border-focus: #2563eb;
+  --scrollbar: #c3ccd9;
+  --scrollbar-hover: #9aa7ba;
+  --switch-off: #94a3b8;
+
+  /* Brand Accents (dark enough to read as text on the light cards) */
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-glow: rgba(37, 99, 235, 0.2);
+  --accent-cyan: #0e7490;
+  --accent-emerald: #047857;
+  --accent-amber: #b45309;
+  --accent-rose: #be123c;
+  --accent-purple: #6d28d9;
+
+  /* Text & Neutral Hierarchy */
+  --text-primary: #1e293b;
+  --text-secondary: #475569;
+  --text-muted: #596579;
+  --text-invert: #ffffff;
+  --text-danger: #be123c;
+  --text-success: #047857;
+  --text-warning: #a14a07;
+  --text-info: #1d4ed8;
+  --text-violet: #6d28d9;
+
+  /* Elevation & Shadows */
+  --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 2px 8px -1px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 12px 28px -4px rgba(15, 23, 42, 0.2), 0 6px 12px -2px rgba(15, 23, 42, 0.1);
+  --shadow-glow: 0 0 24px -2px var(--primary-glow);
+
+  /* Layout Constants */
+  --sidebar-width: 260px;
+  --sidebar-collapsed-width: 72px;
+  --navbar-height: 70px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-smooth: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
   --bg-primary: #0a0d14;
   --bg-secondary: #0f1523;
   --bg-card: #151d30;
   --bg-card-hover: #1c263e;
   --bg-glass: rgba(21, 29, 48, 0.75);
   --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --bg-bar: rgba(15, 21, 35, 0.96);
+  --bg-inset: rgba(10, 13, 20, 0.5);
+  --overlay: rgba(255, 255, 255, 0.05);
+  --backdrop: rgba(0, 0, 0, 0.75);
+  --scrollbar: #24304c;
+  --scrollbar-hover: #334469;
+  --switch-off: #334155;
   --border-focus: #3b82f6;
 
   /* Brand Accents */
@@ -31,23 +97,17 @@
   --text-secondary: #94a3b8;
   --text-muted: #64748b;
   --text-invert: #090d16;
+  --text-danger: #fb7185;
+  --text-success: #34d399;
+  --text-warning: #fbbf24;
+  --text-info: #60a5fa;
+  --text-violet: #a78bfa;
 
   /* Elevation & Shadows */
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.35);
   --shadow-md: 0 4px 12px -1px rgba(0, 0, 0, 0.45), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
   --shadow-lg: 0 12px 28px -4px rgba(0, 0, 0, 0.55), 0 6px 12px -2px rgba(0, 0, 0, 0.4);
   --shadow-glow: 0 0 24px -2px var(--primary-glow);
-
-  /* Layout Constants */
-  --sidebar-width: 260px;
-  --sidebar-collapsed-width: 72px;
-  --navbar-height: 70px;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --radius-full: 9999px;
-  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-smooth: 250ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 *, *::before, *::after {
@@ -76,11 +136,11 @@ body {
   background: var(--bg-primary);
 }
 ::-webkit-scrollbar-thumb {
-  background: #24304c;
+  background: var(--scrollbar);
   border-radius: var(--radius-full);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #334469;
+  background: var(--scrollbar-hover);
 }
 
 /* Typography Helpers */
@@ -169,7 +229,7 @@ button, input, select, textarea {
   font-size: 1.15rem;
   font-weight: 800;
   letter-spacing: 0.04em;
-  background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
+  background: linear-gradient(135deg, var(--text-primary) 0%, var(--text-secondary) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -234,13 +294,13 @@ button, input, select, textarea {
 }
 
 .nav-link-item:hover {
-  background-color: rgba(255, 255, 255, 0.04);
+  background-color: var(--overlay);
   color: var(--text-primary);
 }
 
 .nav-link-item.active {
   background-color: rgba(37, 99, 235, 0.15);
-  color: #60a5fa;
+  color: var(--text-info);
   border-color: rgba(37, 99, 235, 0.3);
   font-weight: 600;
 }
@@ -248,7 +308,7 @@ button, input, select, textarea {
 .sidebar-footer {
   padding: 1rem 0.75rem;
   border-top: 1px solid var(--border-subtle);
-  background-color: rgba(10, 13, 20, 0.4);
+  background-color: var(--bg-inset);
 }
 
 .user-snippet-card {
@@ -320,19 +380,19 @@ button, input, select, textarea {
   text-transform: uppercase;
   letter-spacing: 0.05em;
   background-color: rgba(37, 99, 235, 0.15);
-  color: #60a5fa;
+  color: var(--text-info);
   border: 1px solid rgba(37, 99, 235, 0.3);
 }
 
 .role-badge.admin {
   background-color: rgba(244, 63, 94, 0.15);
-  color: #fb7185;
+  color: var(--text-danger);
   border-color: rgba(244, 63, 94, 0.3);
 }
 
 .role-badge.driver {
   background-color: rgba(16, 185, 129, 0.15);
-  color: #34d399;
+  color: var(--text-success);
   border-color: rgba(16, 185, 129, 0.3);
 }
 
@@ -372,12 +432,12 @@ button, input, select, textarea {
 
 .btn-secondary:hover:not(:disabled) {
   background-color: var(--bg-card-hover);
-  border-color: rgba(255, 255, 255, 0.15);
+  border-color: var(--border-strong);
 }
 
 .btn-danger {
   background-color: rgba(244, 63, 94, 0.15);
-  color: #fb7185;
+  color: var(--text-danger);
   border-color: rgba(244, 63, 94, 0.3);
 }
 
@@ -407,7 +467,7 @@ button, input, select, textarea {
 }
 
 .card:hover {
-  border-color: rgba(255, 255, 255, 0.12);
+  border-color: var(--border-strong);
 }
 
 .card-header {
@@ -512,25 +572,25 @@ button, input, select, textarea {
 
 .badge-available, .badge-completed, .badge-active {
   background-color: rgba(16, 185, 129, 0.15);
-  color: #34d399;
+  color: var(--text-success);
   border: 1px solid rgba(16, 185, 129, 0.3);
 }
 
 .badge-ontrip, .badge-on-trip, .badge-in-progress, .badge-in_progress {
   background-color: rgba(59, 130, 246, 0.15);
-  color: #60a5fa;
+  color: var(--text-info);
   border: 1px solid rgba(59, 130, 246, 0.3);
 }
 
 .badge-maintenance, .badge-scheduled {
   background-color: rgba(245, 158, 11, 0.15);
-  color: #fbbf24;
+  color: var(--text-warning);
   border: 1px solid rgba(245, 158, 11, 0.3);
 }
 
 .badge-inactive, .badge-cancelled, .badge-overdue {
   background-color: rgba(244, 63, 94, 0.15);
-  color: #fb7185;
+  color: var(--text-danger);
   border: 1px solid rgba(244, 63, 94, 0.3);
 }
 
@@ -551,7 +611,7 @@ button, input, select, textarea {
 }
 
 .data-table th {
-  background-color: rgba(15, 21, 35, 0.95);
+  background-color: var(--bg-secondary);
   color: var(--text-secondary);
   font-weight: 600;
   font-size: 0.75rem;
@@ -563,7 +623,7 @@ button, input, select, textarea {
 
 .data-table td {
   padding: 1rem 1.25rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid var(--border-subtle);
   color: var(--text-primary);
   vertical-align: middle;
 }
@@ -573,7 +633,7 @@ button, input, select, textarea {
 }
 
 .data-table tr:hover td {
-  background-color: rgba(255, 255, 255, 0.02);
+  background-color: var(--overlay);
 }
 
 /* Forms */
@@ -611,7 +671,7 @@ button, input, select, textarea {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background-color: rgba(0, 0, 0, 0.75);
+  background-color: var(--backdrop);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -623,7 +683,7 @@ button, input, select, textarea {
 
 .modal-content {
   background-color: var(--bg-card);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
   width: 100%;
   max-width: 650px;
@@ -661,7 +721,7 @@ button, input, select, textarea {
   width: 64px;
   height: 64px;
   border-radius: var(--radius-full);
-  background-color: rgba(255, 255, 255, 0.05);
+  background-color: var(--overlay);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -687,7 +747,7 @@ button, input, select, textarea {
 .spinner {
   width: 24px;
   height: 24px;
-  border: 3px solid rgba(255, 255, 255, 0.1);
+  border: 3px solid var(--border-strong);
   border-top-color: var(--primary);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
@@ -706,7 +766,7 @@ button, input, select, textarea {
   right: 0;
   width: 360px;
   background-color: var(--bg-card);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
   z-index: 50;
@@ -723,7 +783,7 @@ button, input, select, textarea {
 }
 
 .notif-item:hover {
-  background-color: rgba(255, 255, 255, 0.03);
+  background-color: var(--overlay);
 }
 
 .notif-item.unread {
@@ -763,7 +823,7 @@ button, input, select, textarea {
   width: 420px;
   height: 580px;
   background-color: var(--bg-card);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
   z-index: 50;
@@ -947,7 +1007,7 @@ button, input, select, textarea {
     flex-shrink: 0;
   }
   .navbar-right .role-badge,
-  .navbar-right > .btn {
+  .navbar-right > .btn:not(.theme-switch) {
     display: none;
   }
   .page-header-title {
@@ -970,7 +1030,7 @@ button, input, select, textarea {
     right: 0;
     bottom: 0;
     z-index: 55;
-    background-color: rgba(15, 21, 35, 0.96);
+    background-color: var(--bg-bar);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border-top: 1px solid var(--border-subtle);
@@ -1094,7 +1154,9 @@ button, input, select, textarea {
 }
 
 @media print {
-  :root {
+  :root,
+  :root[data-theme] {
+    color-scheme: light;
     --bg-primary: #fff;
     --bg-secondary: #f3f4f6;
     --bg-card: #fff;
@@ -1105,6 +1167,17 @@ button, input, select, textarea {
     --text-secondary: #374151;
     --text-muted: #4b5563;
     --accent-cyan: #0e7490;
+    --accent-emerald: #047857;
+    --accent-amber: #b45309;
+    --accent-rose: #be123c;
+    --accent-purple: #6d28d9;
+    --text-danger: #be123c;
+    --text-success: #047857;
+    --text-warning: #a14a07;
+    --text-info: #1d4ed8;
+    --text-violet: #6d28d9;
+    --bg-inset: #f3f4f6;
+    --overlay: #e5e7eb;
     --primary: #1d4ed8;
     --shadow-sm: none;
     --shadow-md: none;
@@ -1339,7 +1412,7 @@ button, input, select, textarea {
   color: var(--text-muted);
 }
 .driver-error {
-  color: #fb7185;
+  color: var(--text-danger);
   font-size: 0.85rem;
 }
 
@@ -1440,7 +1513,7 @@ button, input, select, textarea {
   height: 28px;
   border-radius: 999px;
   border: none;
-  background: #334155;
+  background: var(--switch-off);
   position: relative;
   cursor: pointer;
   flex-shrink: 0;

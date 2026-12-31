@@ -21,7 +21,7 @@ export default function VerifyEmail({ token, onDone }) {
   }, [token]);
 
   const Icon = state.status === 'ok' ? MailCheck : state.status === 'error' ? MailX : Loader2;
-  const color = state.status === 'ok' ? '#34d399' : state.status === 'error' ? '#fb7185' : 'var(--accent-cyan)';
+  const color = state.status === 'ok' ? 'var(--text-success)' : state.status === 'error' ? 'var(--text-danger)' : 'var(--accent-cyan)';
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1.5rem' }}>

@@ -141,7 +141,7 @@ export default function DeviceDataModal({ device, onClose, onSaved }) {
 
   const valueOf = (ioId) => data?.sensorValues.find((v) => v.ioId === Number(ioId));
   const indexOf = (ioId) => data?.sensors.findIndex((s) => s.ioId === Number(ioId)) ?? -1;
-  const msg = (kind) => ({ padding: '0.6rem 0.9rem', borderRadius: 'var(--radius-md)', fontSize: '0.85rem', marginBottom: '0.75rem', backgroundColor: kind === 'ok' ? 'rgba(16,185,129,.15)' : 'rgba(244,63,94,.15)', color: kind === 'ok' ? '#34d399' : '#fb7185' });
+  const msg = (kind) => ({ padding: '0.6rem 0.9rem', borderRadius: 'var(--radius-md)', fontSize: '0.85rem', marginBottom: '0.75rem', backgroundColor: kind === 'ok' ? 'rgba(16,185,129,.15)' : 'rgba(244,63,94,.15)', color: kind === 'ok' ? 'var(--text-success)' : 'var(--text-danger)' });
 
   return (
     <Modal isOpen onClose={onClose} title={`${tr('Device data and sensors')} — ${device.name}`} maxWidth="860px">
@@ -212,7 +212,7 @@ export default function DeviceDataModal({ device, onClose, onSaved }) {
               const live = valueOf(f.ioId);
               const idx = indexOf(f.ioId);
               return (
-                <div key={i} style={{ border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)', padding: '0.9rem', marginBottom: '0.75rem' }}>
+                <div key={i} style={{ border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', padding: '0.9rem', marginBottom: '0.75rem' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
                     <strong style={{ display: 'inline-flex', gap: '0.4rem', alignItems: 'center' }}>
                       {f.kind === 'fuel' && <Fuel size={16} color="var(--accent-cyan)" />}

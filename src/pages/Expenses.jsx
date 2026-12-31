@@ -209,28 +209,28 @@ export default function Expenses() {
           value={`₮${summary.totalAmount.toLocaleString()}`}
           subtext={tr("Fuel, tolls, insurance, parts")}
           icon={DollarSign}
-          color="#8b5cf6"
+          color="var(--accent-purple)"
         />
         <StatCard
           title={tr("Fuel Share")}
           value={`₮${(summary.categoryTotals?.Fuel || 0).toLocaleString()}`}
           subtext={tr("Pump dispense transactions")}
           icon={Receipt}
-          color="#06b6d4"
+          color="var(--accent-cyan)"
         />
         <StatCard
           title={tr("Maintenance Share")}
           value={`₮${((summary.categoryTotals?.Maintenance || 0) + (summary.categoryTotals?.Repair || 0)).toLocaleString()}`}
           subtext={tr("Workshop & spare parts")}
           icon={CreditCard}
-          color="#f59e0b"
+          color="var(--accent-amber)"
         />
         <StatCard
           title={tr("Total Vouchers")}
           value={summary.count}
           subtext={tr("Audited financial records")}
           icon={PieChart}
-          color="#10b981"
+          color="var(--accent-emerald)"
         />
       </div>
 
@@ -322,7 +322,7 @@ export default function Expenses() {
         title={tr("Add Fleet Operating Expense Voucher")}
       >
         {actionError && (
-          <div style={{ padding: '0.75rem', backgroundColor: 'rgba(244, 63, 94, 0.15)', color: '#fb7185', marginBottom: '1rem', borderRadius: 'var(--radius-md)' }}>
+          <div style={{ padding: '0.75rem', backgroundColor: 'rgba(244, 63, 94, 0.15)', color: 'var(--text-danger)', marginBottom: '1rem', borderRadius: 'var(--radius-md)' }}>
             {tr(actionError)}
           </div>
         )}

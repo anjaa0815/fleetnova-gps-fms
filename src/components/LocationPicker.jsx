@@ -91,7 +91,7 @@ export default function LocationPicker({ isOpen, onClose, onPick, initial, lette
           <Search size={15} /> {busy ? tr('Searching...') : tr('Search')}
         </button>
       </form>
-      {message && <div style={{ fontSize: '0.8rem', color: '#fbbf24', marginBottom: '0.5rem' }}>{message}</div>}
+      {message && <div style={{ fontSize: '0.8rem', color: 'var(--text-warning)', marginBottom: '0.5rem' }}>{message}</div>}
       {results.length > 0 && (
         <div style={{ border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', marginBottom: '0.5rem', maxHeight: '170px', overflowY: 'auto' }}>
           {results.map((r) => (

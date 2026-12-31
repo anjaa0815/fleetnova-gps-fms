@@ -133,7 +133,7 @@ export default function FleetAIChat({ isDrawer = false, onClose }) {
           alignItems: 'center',
           justifyContent: 'space-between',
           borderBottom: '1px solid var(--border-subtle)',
-          backgroundColor: 'rgba(15, 21, 35, 0.85)'
+          backgroundColor: 'var(--bg-secondary)'
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
@@ -202,7 +202,7 @@ export default function FleetAIChat({ isDrawer = false, onClose }) {
           gap: '0.5rem',
           overflowX: 'auto',
           borderBottom: '1px solid var(--border-subtle)',
-          backgroundColor: 'rgba(10, 13, 20, 0.5)',
+          backgroundColor: 'var(--bg-inset)',
           whiteSpace: 'nowrap'
         }}
       >
@@ -226,7 +226,7 @@ export default function FleetAIChat({ isDrawer = false, onClose }) {
             }}
             onMouseOver={(e) => {
               e.currentTarget.style.borderColor = 'var(--primary)';
-              e.currentTarget.style.color = '#fff';
+              e.currentTarget.style.color = 'var(--text-primary)';
             }}
             onMouseOut={(e) => {
               e.currentTarget.style.borderColor = 'var(--border-subtle)';
@@ -348,7 +348,7 @@ export default function FleetAIChat({ isDrawer = false, onClose }) {
               borderRadius: 'var(--radius-md)',
               backgroundColor: 'rgba(244, 63, 94, 0.15)',
               border: '1px solid rgba(244, 63, 94, 0.3)',
-              color: '#fb7185',
+              color: 'var(--text-danger)',
               fontSize: '0.85rem',
               display: 'flex',
               alignItems: 'center',
@@ -378,7 +378,7 @@ export default function FleetAIChat({ isDrawer = false, onClose }) {
         style={{
           padding: '1rem',
           borderTop: '1px solid var(--border-subtle)',
-          backgroundColor: 'rgba(15, 21, 35, 0.95)'
+          backgroundColor: 'var(--bg-secondary)'
         }}
       >
         <form

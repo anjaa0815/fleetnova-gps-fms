@@ -51,7 +51,7 @@ export default function Dashboard({ onNavigate }) {
   if (error || !data) {
     return (
       <div className="card" style={{ textAlign: 'center', padding: '3rem' }}>
-        <AlertTriangle size={40} color="#fb7185" style={{ margin: '0 auto 1rem auto' }} />
+        <AlertTriangle size={40} color="var(--text-danger)" style={{ margin: '0 auto 1rem auto' }} />
         <h3>{tr("Telemetry Feed Error")}</h3>
         <p style={{ color: 'var(--text-secondary)', margin: '0.5rem 0 1.5rem 0' }}>{error}</p>
         <button className="btn btn-primary" onClick={fetchDashboard}>
@@ -81,15 +81,15 @@ export default function Dashboard({ onNavigate }) {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <AlertTriangle size={20} color="#fbbf24" />
+            <AlertTriangle size={20} color="var(--text-warning)" />
             <div>
-              <strong style={{ color: '#fbbf24' }}>{tr("Fleet Advisory:")}</strong> {cards.maintenanceVehicles} {tr("vehicle(s) currently require scheduled maintenance or emergency service.")}
+              <strong style={{ color: 'var(--text-warning)' }}>{tr("Fleet Advisory:")}</strong> {cards.maintenanceVehicles} {tr("vehicle(s) currently require scheduled maintenance or emergency service.")}
             </div>
           </div>
           <button
             className="btn btn-sm"
             onClick={() => onNavigate('maintenance')}
-            style={{ backgroundColor: '#f59e0b', color: '#000', fontWeight: 700 }}
+            style={{ backgroundColor: 'var(--accent-amber)', color: 'var(--text-invert)', fontWeight: 700 }}
           >
             {tr("Review Maintenance Roster")}
           </button>
@@ -103,28 +103,28 @@ export default function Dashboard({ onNavigate }) {
           value={cards.totalVehicles}
           subtext={tr('{a} on trip | {b} available', { a: cards.activeVehicles, b: cards.availableVehicles })}
           icon={Truck}
-          color="#3b82f6"
+          color="var(--text-info)"
         />
         <StatCard
           title={tr("Active Deliveries")}
           value={cards.activeTrips}
           subtext={tr('{a} scheduled | {b} completed', { a: cards.scheduledTrips, b: cards.completedTrips })}
           icon={Navigation}
-          color="#10b981"
+          color="var(--accent-emerald)"
         />
         <StatCard
           title={tr("Active Drivers")}
           value={cards.totalDrivers}
           subtext={tr('{a} ready for assignment', { a: cards.availableDrivers })}
           icon={Users}
-          color="#06b6d4"
+          color="var(--accent-cyan)"
         />
         <StatCard
           title={tr("Maintenance Alert")}
           value={cards.maintenanceVehicles}
           subtext={tr("Vehicles currently in workshop")}
           icon={Wrench}
-          color="#f59e0b"
+          color="var(--accent-amber)"
         />
       </div>
 
@@ -134,28 +134,28 @@ export default function Dashboard({ onNavigate }) {
           value={`₮${cards.totalExpenses.toLocaleString()}`}
           subtext={tr("Comprehensive operating costs")}
           icon={Receipt}
-          color="#8b5cf6"
+          color="var(--accent-purple)"
         />
         <StatCard
           title={tr("Fuel Expenditure")}
           value={`₮${cards.totalFuelCost.toLocaleString()}`}
           subtext={tr('{a} Liters consumed', { a: cards.totalFuelConsumed })}
           icon={Fuel}
-          color="#06b6d4"
+          color="var(--accent-cyan)"
         />
         <StatCard
           title={tr("Maintenance Cost")}
           value={`₮${cards.totalMaintenanceCost.toLocaleString()}`}
           subtext={tr("Scheduled services & parts")}
           icon={Wrench}
-          color="#fb7185"
+          color="var(--text-danger)"
         />
         <StatCard
           title={tr("Avg Fuel Efficiency")}
           value={`${cards.avgFuelEfficiency} ${tr('km/L')}`}
           subtext={tr("Commercial fleet baseline")}
           icon={TrendingUp}
-          color="#10b981"
+          color="var(--accent-emerald)"
         />
       </div>
 
@@ -202,7 +202,7 @@ export default function Dashboard({ onNavigate }) {
               borderRadius: 'var(--radius-full)',
               display: 'flex',
               overflow: 'hidden',
-              backgroundColor: 'rgba(255,255,255,0.06)'
+              backgroundColor: 'var(--overlay)'
             }}
           >
             {vehicleStatusBreakdown.map((item) => (
@@ -231,7 +231,7 @@ export default function Dashboard({ onNavigate }) {
         <div
           className="card"
           style={{
-            background: 'linear-gradient(145deg, rgba(21, 29, 48, 0.95), rgba(15, 23, 42, 0.98))',
+            background: 'var(--bg-card)',
             borderColor: 'rgba(6, 182, 212, 0.3)',
             display: 'flex',
             flexDirection: 'column',
@@ -261,7 +261,7 @@ export default function Dashboard({ onNavigate }) {
             </p>
             <div
               style={{
-                backgroundColor: 'rgba(10, 13, 20, 0.6)',
+                backgroundColor: 'var(--bg-inset)',
                 borderRadius: 'var(--radius-md)',
                 padding: '0.75rem',
                 border: '1px solid var(--border-subtle)',
@@ -380,12 +380,12 @@ export default function Dashboard({ onNavigate }) {
                         {tr(m.status)}
                       </span>
                       {m.isOverdue && (
-                        <span style={{ fontSize: '0.65rem', color: '#fb7185', fontWeight: 700 }}>
+                        <span style={{ fontSize: '0.65rem', color: 'var(--text-danger)', fontWeight: 700 }}>
                           {tr("OVERDUE")}
                         </span>
                       )}
                       {m.isDueSoon && (
-                        <span style={{ fontSize: '0.65rem', color: '#fbbf24', fontWeight: 700 }}>
+                        <span style={{ fontSize: '0.65rem', color: 'var(--text-warning)', fontWeight: 700 }}>
                           {tr("DUE SOON")}
                         </span>
                       )}

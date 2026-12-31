@@ -58,14 +58,14 @@ export default function NotificationBell({ onNavigate }) {
   };
 
   const getIcon = (type) => {
-    if (type === 'speeding') return <ShieldAlert size={16} color="#fb7185" />;
-    if (type === 'sos') return <Siren size={16} color="#ef4444" />;
-    if (type === 'fuel_drain') return <AlertTriangle size={16} color="#f97316" />;
-    if (type.startsWith('geofence')) return <MapPin size={16} color="#a78bfa" />;
-    if (type.includes('overdue') || type.includes('danger')) return <ShieldAlert size={16} color="#fb7185" />;
-    if (type.includes('expiry') || type.includes('due')) return <AlertTriangle size={16} color="#fbbf24" />;
-    if (type.includes('trip')) return <Calendar size={16} color="#60a5fa" />;
-    return <Info size={16} color="#34d399" />;
+    if (type === 'speeding') return <ShieldAlert size={16} color="var(--text-danger)" />;
+    if (type === 'sos') return <Siren size={16} color="var(--text-danger)" />;
+    if (type === 'fuel_drain') return <AlertTriangle size={16} color="var(--accent-amber)" />;
+    if (type.startsWith('geofence')) return <MapPin size={16} color="var(--text-violet)" />;
+    if (type.includes('overdue') || type.includes('danger')) return <ShieldAlert size={16} color="var(--text-danger)" />;
+    if (type.includes('expiry') || type.includes('due')) return <AlertTriangle size={16} color="var(--text-warning)" />;
+    if (type.includes('trip')) return <Calendar size={16} color="var(--text-info)" />;
+    return <Info size={16} color="var(--text-success)" />;
   };
 
   return (
@@ -94,7 +94,7 @@ export default function NotificationBell({ onNavigate }) {
               position: 'absolute',
               top: '-4px',
               right: '-4px',
-              backgroundColor: '#ef4444',
+              backgroundColor: '#dc2626',
               color: '#ffffff',
               fontSize: '0.65rem',
               fontWeight: 700,
@@ -122,7 +122,7 @@ export default function NotificationBell({ onNavigate }) {
               alignItems: 'center',
               justifyContent: 'space-between',
               borderBottom: '1px solid var(--border-subtle)',
-              backgroundColor: 'rgba(15, 21, 35, 0.95)'
+              backgroundColor: 'var(--bg-secondary)'
             }}
           >
             <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>
@@ -197,7 +197,7 @@ export default function NotificationBell({ onNavigate }) {
               padding: '0.75rem 1rem',
               textAlign: 'center',
               borderTop: '1px solid var(--border-subtle)',
-              backgroundColor: 'rgba(10, 13, 20, 0.6)'
+              backgroundColor: 'var(--bg-inset)'
             }}
           >
             <button

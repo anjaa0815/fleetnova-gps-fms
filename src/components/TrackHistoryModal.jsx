@@ -153,7 +153,7 @@ export default function TrackHistoryModal({ device, onClose }) {
       )}
 
       {error && (
-        <div style={{ padding: '0.75rem 1rem', marginBottom: '1rem', borderRadius: 'var(--radius-md)', backgroundColor: 'rgba(244, 63, 94, 0.15)', color: '#fb7185', fontSize: '0.85rem' }}>
+        <div style={{ padding: '0.75rem 1rem', marginBottom: '1rem', borderRadius: 'var(--radius-md)', backgroundColor: 'rgba(244, 63, 94, 0.15)', color: 'var(--text-danger)', fontSize: '0.85rem' }}>
           {error}
         </div>
       )}

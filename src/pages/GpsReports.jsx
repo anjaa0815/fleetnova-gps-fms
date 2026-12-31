@@ -3,6 +3,7 @@ import { ClipboardList, Download, ArrowLeft, Printer } from 'lucide-react';
 import Loading from '../components/Loading.jsx';
 import PrintHeader from '../components/PrintHeader.jsx';
 import { gpsReportApi, vehicleApi } from '../services/api.js';
+import { tint } from '../utils/theme.js';
 import { useT } from '../i18n/LanguageContext.jsx';
 import FuelLevelChart from '../components/FuelLevelChart.jsx';
 
@@ -19,14 +20,14 @@ const PRESETS = [
   { id: '30d', label: 'Last 30 days', days: 29 }
 ];
 
-const GRADE_COLORS = { A: '#10b981', B: '#38bdf8', C: '#f59e0b', D: '#f43f5e' };
+const GRADE_COLORS = { A: 'var(--accent-emerald)', B: 'var(--accent-cyan)', C: 'var(--accent-amber)', D: 'var(--accent-rose)' };
 
 function ScoreBadge({ score, grade }) {
   if (score === null || score === undefined) return <span style={{ color: 'var(--text-muted)' }}>—</span>;
   const color = GRADE_COLORS[grade] || 'var(--text-muted)';
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontWeight: 700 }}>
-      <span style={{ minWidth: '1.6rem', textAlign: 'center', padding: '0.1rem 0.4rem', borderRadius: '999px', backgroundColor: `${color}26`, color, fontSize: '0.8rem' }}>{grade}</span>
+      <span style={{ minWidth: '1.6rem', textAlign: 'center', padding: '0.1rem 0.4rem', borderRadius: '999px', backgroundColor: tint(color, 15), color, fontSize: '0.8rem' }}>{grade}</span>
       {score}
     </span>
   );
@@ -165,7 +166,7 @@ export default function GpsReports() {
         </div>
       </div>
 
-      {error && <div style={{ padding: '0.75rem 1rem', borderRadius: 'var(--radius-md)', backgroundColor: 'rgba(244, 63, 94, 0.15)', color: '#fb7185', fontSize: '0.85rem' }}>{error}</div>}
+      {error && <div style={{ padding: '0.75rem 1rem', borderRadius: 'var(--radius-md)', backgroundColor: 'rgba(244, 63, 94, 0.15)', color: 'var(--text-danger)', fontSize: '0.85rem' }}>{error}</div>}
 
       {loading && !data ? (
         <Loading message={tr('Generating report table...')} />
@@ -367,7 +368,7 @@ export default function GpsReports() {
                             {v.fuelSensor ? (
                               <>
                                 {v.fuelSensor.consumedL} L{v.sensorLPer100 ? ` · ${v.sensorLPer100} ${tr('L/100 km')}` : ''}
-                                {v.fuelSensor.drainCount > 0 && <div style={{ fontSize: '0.72rem', color: '#fb7185' }}>{tr('Drained')}: {v.fuelSensor.drainL} {tr('L')}</div>}
+                                {v.fuelSensor.drainCount > 0 && <div style={{ fontSize: '0.72rem', color: 'var(--text-danger)' }}>{tr('Drained')}: {v.fuelSensor.drainL} {tr('L')}</div>}
                               </>
                             ) : '—'}
                           </td>

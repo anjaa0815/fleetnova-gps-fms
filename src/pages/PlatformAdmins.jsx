@@ -90,12 +90,12 @@ export default function PlatformAdmins() {
       </div>
 
       {error && (
-        <div style={{ padding: '0.75rem 1rem', borderRadius: 'var(--radius-md)', backgroundColor: 'rgba(244, 63, 94, 0.15)', color: '#fb7185', fontSize: '0.85rem', display: 'flex', gap: 6, alignItems: 'center' }}>
+        <div style={{ padding: '0.75rem 1rem', borderRadius: 'var(--radius-md)', backgroundColor: 'rgba(244, 63, 94, 0.15)', color: 'var(--text-danger)', fontSize: '0.85rem', display: 'flex', gap: 6, alignItems: 'center' }}>
           <AlertTriangle size={15} /> {error}
         </div>
       )}
       {notice && (
-        <div style={{ padding: '0.75rem 1rem', borderRadius: 'var(--radius-md)', backgroundColor: 'rgba(16, 185, 129, 0.15)', color: '#34d399', fontSize: '0.85rem', display: 'flex', gap: 6, alignItems: 'center' }}>
+        <div style={{ padding: '0.75rem 1rem', borderRadius: 'var(--radius-md)', backgroundColor: 'rgba(16, 185, 129, 0.15)', color: 'var(--text-success)', fontSize: '0.85rem', display: 'flex', gap: 6, alignItems: 'center' }}>
           <CheckCircle2 size={15} /> {notice}
         </div>
       )}

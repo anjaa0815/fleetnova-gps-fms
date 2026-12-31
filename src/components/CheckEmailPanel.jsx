@@ -21,13 +21,13 @@ export default function CheckEmailPanel({ email, onBackToLogin }) {
 
   return (
     <div style={{ textAlign: 'center' }}>
-      <MailCheck size={48} color="#34d399" style={{ margin: '0 auto 1rem auto' }} />
+      <MailCheck size={48} color="var(--text-success)" style={{ margin: '0 auto 1rem auto' }} />
       <h2 style={{ fontSize: '1.3rem', fontWeight: 800, marginBottom: '0.5rem' }}>{tr('Check your email')}</h2>
       <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '1.25rem' }}>
         {tr('We sent a confirmation link to {email}. Open it to activate your account.', { email })}
       </p>
       {state.message && (
-        <div style={{ padding: '0.7rem 1rem', marginBottom: '1rem', borderRadius: 'var(--radius-md)', fontSize: '0.85rem', backgroundColor: state.error ? 'rgba(244, 63, 94, 0.15)' : 'rgba(16, 185, 129, 0.15)', color: state.error ? '#fb7185' : '#34d399' }}>
+        <div style={{ padding: '0.7rem 1rem', marginBottom: '1rem', borderRadius: 'var(--radius-md)', fontSize: '0.85rem', backgroundColor: state.error ? 'rgba(244, 63, 94, 0.15)' : 'rgba(16, 185, 129, 0.15)', color: state.error ? 'var(--text-danger)' : 'var(--text-success)' }}>
           {state.message}
         </div>
       )}

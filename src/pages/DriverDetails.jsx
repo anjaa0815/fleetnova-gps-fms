@@ -47,7 +47,7 @@ export default function DriverDetails({ driverId, onBack }) {
   if (error || !driver) {
     return (
       <div className="card" style={{ textAlign: 'center', padding: '3rem' }}>
-        <AlertTriangle size={40} color="#fb7185" style={{ margin: '0 auto 1rem auto' }} />
+        <AlertTriangle size={40} color="var(--text-danger)" style={{ margin: '0 auto 1rem auto' }} />
         <h3>{tr("Driver Profile Not Found")}</h3>
         <p style={{ color: 'var(--text-secondary)', margin: '0.5rem 0 1.5rem 0' }}>{error}</p>
         <button className="btn btn-secondary" onClick={onBack}>
@@ -97,7 +97,7 @@ export default function DriverDetails({ driverId, onBack }) {
                 borderRadius: 'var(--radius-md)',
                 backgroundColor: w.type === 'danger' ? 'rgba(244, 63, 94, 0.15)' : 'rgba(245, 158, 11, 0.15)',
                 border: w.type === 'danger' ? '1px solid rgba(244, 63, 94, 0.3)' : '1px solid rgba(245, 158, 11, 0.3)',
-                color: w.type === 'danger' ? '#fb7185' : '#fbbf24',
+                color: w.type === 'danger' ? 'var(--text-danger)' : 'var(--text-warning)',
                 fontSize: '0.875rem',
                 display: 'flex',
                 alignItems: 'center',
@@ -119,28 +119,28 @@ export default function DriverDetails({ driverId, onBack }) {
           value={performance.totalTrips || 0}
           subtext={tr("Total lifetime bookings")}
           icon={Navigation}
-          color="#3b82f6"
+          color="var(--text-info)"
         />
         <StatCard
           title={tr("Completed Trips")}
           value={performance.completedTrips || 0}
           subtext={tr("Delivered successfully")}
           icon={CheckCircle2}
-          color="#10b981"
+          color="var(--accent-emerald)"
         />
         <StatCard
           title={tr("Distance Covered")}
           value={`${performance.totalDistanceKm?.toLocaleString() || 0} ${tr('km')}`}
           subtext={tr("Highway & city transit")}
           icon={Truck}
-          color="#06b6d4"
+          color="var(--accent-cyan)"
         />
         <StatCard
           title={tr("Delivery Success Rate")}
           value={`${performance.completionRate || 100}%`}
           subtext={tr("Proof of Delivery verified")}
           icon={Award}
-          color="#8b5cf6"
+          color="var(--accent-purple)"
         />
       </div>
 

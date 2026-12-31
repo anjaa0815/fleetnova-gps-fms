@@ -16,7 +16,7 @@ export default function ActingBanner() {
         padding: '0.65rem 1rem',
         backgroundColor: 'rgba(245, 158, 11, 0.18)',
         border: '1px solid rgba(245, 158, 11, 0.45)',
-        color: '#fbbf24',
+        color: 'var(--text-warning)',
         fontSize: '0.825rem',
         display: 'flex',
         alignItems: 'center',

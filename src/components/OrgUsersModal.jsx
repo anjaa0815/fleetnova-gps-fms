@@ -81,12 +81,12 @@ export default function OrgUsersModal({ org, onClose, onChanged }) {
     <Modal isOpen onClose={onClose} title={`${tr('Users')}: ${org.name}`} maxWidth="860px">
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', fontSize: '0.85rem' }}>
         {error && (
-          <div style={{ padding: '0.65rem 0.9rem', borderRadius: 'var(--radius-md)', backgroundColor: 'rgba(244, 63, 94, 0.15)', color: '#fb7185', display: 'flex', gap: 6, alignItems: 'center' }}>
+          <div style={{ padding: '0.65rem 0.9rem', borderRadius: 'var(--radius-md)', backgroundColor: 'rgba(244, 63, 94, 0.15)', color: 'var(--text-danger)', display: 'flex', gap: 6, alignItems: 'center' }}>
             <AlertTriangle size={15} /> {error}
           </div>
         )}
         {notice && (
-          <div style={{ padding: '0.65rem 0.9rem', borderRadius: 'var(--radius-md)', backgroundColor: 'rgba(16, 185, 129, 0.15)', color: '#34d399', display: 'flex', gap: 6, alignItems: 'center' }}>
+          <div style={{ padding: '0.65rem 0.9rem', borderRadius: 'var(--radius-md)', backgroundColor: 'rgba(16, 185, 129, 0.15)', color: 'var(--text-success)', display: 'flex', gap: 6, alignItems: 'center' }}>
             <CheckCircle2 size={15} /> {notice}
           </div>
         )}

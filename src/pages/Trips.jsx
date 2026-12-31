@@ -356,7 +356,7 @@ export default function Trips() {
             <button
               className="btn btn-sm"
               onClick={() => handleStartTrip(t._id)}
-              style={{ backgroundColor: 'rgba(59, 130, 246, 0.2)', color: '#60a5fa', border: '1px solid rgba(59, 130, 246, 0.4)' }}
+              style={{ backgroundColor: 'rgba(59, 130, 246, 0.2)', color: 'var(--text-info)', border: '1px solid rgba(59, 130, 246, 0.4)' }}
               title={tr("Start Trip (Transitions vehicle to On Trip)")}
             >
               <Play size={13} /> {tr("Start")}
@@ -367,7 +367,7 @@ export default function Trips() {
             <button
               className="btn btn-sm"
               onClick={() => openCompleteModal(t)}
-              style={{ backgroundColor: 'rgba(16, 185, 129, 0.2)', color: '#34d399', border: '1px solid rgba(16, 185, 129, 0.4)' }}
+              style={{ backgroundColor: 'rgba(16, 185, 129, 0.2)', color: 'var(--text-success)', border: '1px solid rgba(16, 185, 129, 0.4)' }}
               title={tr("Complete Delivery (Returns rig to Available)")}
             >
               <CheckCircle size={13} /> {tr("Finish")}
@@ -464,7 +464,7 @@ export default function Trips() {
               borderRadius: 'var(--radius-md)',
               backgroundColor: 'rgba(244, 63, 94, 0.15)',
               border: '1px solid rgba(244, 63, 94, 0.3)',
-              color: '#fb7185',
+              color: 'var(--text-danger)',
               fontSize: '0.85rem',
               marginBottom: '1rem'
             }}
@@ -491,7 +491,7 @@ export default function Trips() {
                 ))}
               </select>
               {availableVehicles.length === 0 && (
-                <span style={{ fontSize: '0.7rem', color: '#fbbf24' }}>
+                <span style={{ fontSize: '0.7rem', color: 'var(--text-warning)' }}>
                   {tr("⚠️ No vehicles currently marked 'Available'.")}
                 </span>
               )}
@@ -513,7 +513,7 @@ export default function Trips() {
                 ))}
               </select>
               {availableDrivers.length === 0 && (
-                <span style={{ fontSize: '0.7rem', color: '#fbbf24' }}>
+                <span style={{ fontSize: '0.7rem', color: 'var(--text-warning)' }}>
                   {tr("⚠️ No drivers currently marked 'Available'.")}
                 </span>
               )}
@@ -687,7 +687,7 @@ export default function Trips() {
         maxWidth="500px"
       >
         {actionError && (
-          <div style={{ padding: '0.75rem', backgroundColor: 'rgba(244, 63, 94, 0.15)', color: '#fb7185', marginBottom: '1rem', borderRadius: 'var(--radius-md)' }}>
+          <div style={{ padding: '0.75rem', backgroundColor: 'rgba(244, 63, 94, 0.15)', color: 'var(--text-danger)', marginBottom: '1rem', borderRadius: 'var(--radius-md)' }}>
             {tr(actionError)}
           </div>
         )}
@@ -733,7 +733,7 @@ export default function Trips() {
             <button type="button" className="btn btn-secondary" onClick={() => setCompleteModalOpen(false)}>
               {tr("Cancel")}
             </button>
-            <button type="submit" className="btn btn-primary" style={{ backgroundColor: '#10b981' }}>
+            <button type="submit" className="btn btn-primary" style={{ backgroundColor: 'var(--accent-emerald)' }}>
               {tr("Confirm Trip Completion")}
             </button>
           </div>
@@ -808,7 +808,7 @@ export default function Trips() {
             </div>
 
             {selectedTripDetails.notes && (
-              <div style={{ padding: '0.75rem', backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: 'var(--radius-md)' }}>
+              <div style={{ padding: '0.75rem', backgroundColor: 'var(--overlay)', borderRadius: 'var(--radius-md)' }}>
                 <div style={{ color: 'var(--text-muted)', fontSize: '0.75rem', marginBottom: '2px' }}>{tr("TRIP NOTES")}</div>
                 <p>{selectedTripDetails.notes}</p>
               </div>
