@@ -4,12 +4,25 @@ import { runAsSystem } from '../middleware/tenantContext.js';
 import { limitsFor, isWithinLimit } from '../config/plans.js';
 import { findMissingRef } from '../utils/refs.js';
 import { registerTraccarDevice, removeTraccarDevice, traccarConfigured } from '../services/traccarClient.js';
-import { commandsSupported } from '../services/deviceCommands.js';
+import { cancelCommand, commandsSupported } from '../services/deviceCommands.js';
 import { IO_CATALOG, readSensors, validateSensors, rawNumber } from '../gps/sensors.js';
 
 const ONLINE_WINDOW_MS = 5 * 60 * 1000;
 const TELTONIKA_IMEI = /^\d{15}$/;
 const OSMAND_ID = /^[A-Za-z0-9_-]{6,32}$/;
+
+const PROTOCOLS = ['teltonika', 'osmand', 'gt06', 'traccar'];
+
+// What is wrong with this protocol / identifier pair, or null. Only the sync creates "gpsgate" devices.
+function protocolProblem(protocol, id) {
+  if (!PROTOCOLS.includes(protocol)) return 'Invalid protocol';
+  if (protocol === 'teltonika' && !TELTONIKA_IMEI.test(id)) return 'A Teltonika IMEI has exactly 15 digits';
+  if (protocol === 'gt06' && !TELTONIKA_IMEI.test(id)) return 'A GT06 IMEI has exactly 15 digits';
+  if ((protocol === 'osmand' || protocol === 'traccar') && !OSMAND_ID.test(id)) return 'Device id must be 6-32 letters, digits, - or _';
+  return null;
+}
+const newSecret = () => crypto.randomBytes(12).toString('hex');
+const importedFromGpsGate = (device) => String(device.externalId || '').startsWith('gpsgate:');
 
 export const isOnline = (device) =>
   Boolean(device.lastSeenAt) && Date.now() - new Date(device.lastSeenAt).getTime() < ONLINE_WINDOW_MS;
@@ -31,6 +44,7 @@ export const serializeDevice = (device) => ({
   name: device.name,
   imei: device.imei,
   protocol: device.protocol,
+  gpsgate: importedFromGpsGate(device),
   vehicle: vehicleSummary(device.vehicle),
   simNumber: device.simNumber || '',
   immobilizer: Boolean(device.immobilizer),
@@ -80,19 +94,9 @@ export const createDevice = async (req, res, next) => {
     if (!name || typeof name !== 'string' || !imei) {
       return res.status(400).json({ success: false, message: 'Device name and IMEI are required' });
     }
-    if (!['teltonika', 'osmand', 'gt06', 'traccar'].includes(protocol)) {
-      return res.status(400).json({ success: false, message: 'Invalid protocol' });
-    }
     const id = String(imei).trim();
-    if (protocol === 'teltonika' && !TELTONIKA_IMEI.test(id)) {
-      return res.status(400).json({ success: false, message: 'A Teltonika IMEI has exactly 15 digits' });
-    }
-    if (protocol === 'gt06' && !TELTONIKA_IMEI.test(id)) {
-      return res.status(400).json({ success: false, message: 'A GT06 IMEI has exactly 15 digits' });
-    }
-    if ((protocol === 'osmand' || protocol === 'traccar') && !OSMAND_ID.test(id)) {
-      return res.status(400).json({ success: false, message: 'Device id must be 6-32 letters, digits, - or _' });
-    }
+    const problem = protocolProblem(protocol, id);
+    if (problem) return res.status(400).json({ success: false, message: problem });
 
     const count = await DataEngine.countDocuments('devices');
     if (!isWithinLimit(limitsFor(req.org).maxDevices, count)) {
@@ -119,7 +123,7 @@ export const createDevice = async (req, res, next) => {
       protocol,
       vehicle: vehicle || null,
       simNumber: String(simNumber).trim(),
-      secret: protocol === 'osmand' ? crypto.randomBytes(12).toString('hex') : undefined,
+      secret: protocol === 'osmand' ? newSecret() : undefined,
       lastSeenAt: null,
       lastPosition: null
     });
@@ -149,6 +153,17 @@ export const updateDevice = async (req, res, next) => {
     if (req.body.name !== undefined) {
       if (!String(req.body.name).trim()) return res.status(400).json({ success: false, message: 'Device name is required' });
       update.name = String(req.body.name).trim();
+    }
+    // The same tracker reached another way, e.g. moved from gps2.clix.mn to this server. Its history, vehicle and
+    // alerts stay. An imported device may also go back to being read from GpsGate.
+    const { protocol } = req.body;
+    const switched = protocol !== undefined && protocol !== existing.protocol;
+    if (switched) {
+      const back = protocol === 'gpsgate' && importedFromGpsGate(existing);
+      const problem = back ? null : protocolProblem(protocol, existing.imei);
+      if (problem) return res.status(400).json({ success: false, message: problem });
+      update.protocol = protocol;
+      if (protocol === 'osmand' && !existing.secret) update.secret = newSecret();
     }
     if (req.body.simNumber !== undefined) update.simNumber = String(req.body.simNumber).trim();
     if (req.body.immobilizer !== undefined) {
@@ -180,8 +195,16 @@ export const updateDevice = async (req, res, next) => {
     }
 
     const device = await DataEngine.findByIdAndUpdate('devices', req.params.id, update);
+    let traccarSync;
+    if (switched) {
+      // commands still waiting were written for the previous protocol
+      const waiting = await DataEngine.find('commands', { device: String(existing._id), status: 'queued' });
+      await Promise.all(waiting.map((command) => cancelCommand(command._id)));
+      if (existing.protocol === 'traccar') await removeTraccarDevice(existing.imei);
+      if (protocol === 'traccar') traccarSync = await registerTraccarDevice({ uniqueId: existing.imei, name: device.name });
+    }
     const populated = await DataEngine.findById('devices', device._id, { populate: 'vehicle' });
-    return res.status(200).json({ success: true, message: 'Device updated successfully', data: serializeDevice(populated) });
+    return res.status(200).json({ success: true, message: 'Device updated successfully', data: serializeDevice(populated), ...(traccarSync ? { traccarSync } : {}) });
   } catch (error) {
     return next(error);
   }
