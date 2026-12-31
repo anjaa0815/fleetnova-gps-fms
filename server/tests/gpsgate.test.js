@@ -4,12 +4,14 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
+import net from 'node:net';
 import path from 'node:path';
 import { dbEnv } from './dbEnv.js';
 import { parseUtc, toRecord } from '../gps/gpsgateSync.js';
 
 const HTTP_PORT = 4600 + Math.floor(Math.random() * 90);
 const MOCK_PORT = 4700 + Math.floor(Math.random() * 90);
+const TCP_PORT = 4800 + Math.floor(Math.random() * 90);
 const BASE = `http://127.0.0.1:${HTTP_PORT}/api`;
 const DATA_FILE = path.join(os.tmpdir(), `fleetnova-gpsgate-test-${process.pid}.json`);
 const ADMIN = { email: 'owner@example.com', password: 'owner-password-1' };
@@ -109,7 +111,8 @@ before(async () => {
       PORT: String(HTTP_PORT),
       HOST: '127.0.0.1',
       FLEETNOVA_DATA_FILE: DATA_FILE,
-      GPS_TCP_PORT: '0',
+      GPS_TCP_PORT: String(TCP_PORT),
+      GPS_TCP_HOST: '127.0.0.1',
       GT06_TCP_PORT: '0',
       DISABLE_HMR: 'true',
       RATE_LIMIT_DISABLED: 'true'
@@ -169,4 +172,51 @@ test('a new position is added once, and an expired token is renewed', async () =
   // further passes with the same position store nothing new
   await new Promise((r) => setTimeout(r, 2500));
   assert.equal(JSON.stringify(await history()).match(/47\.95/g).length, 1);
+});
+
+// Teltonika login: the server answers 01 (accepted) or 00
+const trackerLogin = (imei) => new Promise((resolve, reject) => {
+  const socket = net.connect(TCP_PORT, '127.0.0.1', () => {
+    const head = Buffer.alloc(2);
+    head.writeUInt16BE(imei.length);
+    socket.write(Buffer.concat([head, Buffer.from(imei)]));
+  });
+  socket.once('data', (data) => { socket.destroy(); resolve(data[0]); });
+  socket.once('error', reject);
+});
+
+test('a device can be switched to a direct connection and back; GpsGate no longer feeds it meanwhile', async () => {
+  const find = async () => (await api('/devices')).body.data.find((d) => d.name === truck.name);
+  const put = async (body) => api(`/devices/${(await find())._id}`, { method: 'PUT', body });
+  const imei = truck.devices[0].imei;
+  const before = await find();
+  assert.equal(before.gpsgate, true);
+  assert.equal(await trackerLogin(imei), 0);
+
+  assert.equal((await put({ protocol: 'nonsense' })).status, 400);
+  const res = await put({ protocol: 'teltonika' });
+  assert.equal(res.status, 200);
+  assert.equal(res.body.data.protocol, 'teltonika');
+  assert.equal(res.body.data._id, before._id);
+  assert.equal(res.body.data.vehicle._id, before.vehicle._id);
+  assert.equal(await trackerLogin(imei), 1);
+
+  // several passes later: no position from GpsGate, no duplicate
+  statuses[0] = { ...statuses[0], utc: ago(500), deviceActivity: ago(500), position: { latitude: 47.99, longitude: 106.9 } };
+  await new Promise((r) => setTimeout(r, 2500));
+  assert.equal((await find()).lastPosition.lat, 47.95);
+  assert.equal((await api('/devices')).body.data.length, 2);
+
+  assert.equal((await put({ protocol: 'gpsgate' })).status, 200);
+  await until(async () => (await find()).lastPosition.lat === 47.99);
+});
+
+test('only an imported device can be read from GpsGate', async () => {
+  const created = await api('/devices', { method: 'POST', body: { name: 'Direct', imei: '356000000000099', protocol: 'teltonika' } });
+  assert.equal(created.status, 201);
+  const url = `/devices/${created.body.data._id}`;
+  assert.equal((await api(url, { method: 'PUT', body: { protocol: 'gpsgate' } })).status, 400);
+  const phone = await api(url, { method: 'PUT', body: { protocol: 'osmand' } });
+  assert.ok(phone.body.data.secret);
+  assert.equal((await api(url, { method: 'PUT', body: { name: 'Direct 2' } })).body.data.protocol, 'osmand');
 });

@@ -140,6 +140,8 @@ export async function syncOnce() {
       const name = String(status.name || user.name || user.username || `Нэгж ${status.id}`).trim();
       try {
         let device = byExternal.get(externalId);
+        // switched to a direct connection: the tracker itself reports now, GpsGate only has old data about it
+        if (device && device.protocol !== 'gpsgate') continue;
         const record = toRecord(status);
         if (!device) {
           const imei = String(tracker?.imei || `gpsgate-${status.id}`).trim();

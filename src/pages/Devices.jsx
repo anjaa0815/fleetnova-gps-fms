@@ -84,8 +84,12 @@ export default function Devices() {
     try {
       if (editing) {
         const update = { name: form.name, vehicle: form.vehicle || null, simNumber: form.simNumber };
+        const switched = form.protocol !== editing.protocol;
+        if (switched) update.protocol = form.protocol;
         if (role === 'admin' && form.immobilizer !== Boolean(editing.immobilizer)) update.immobilizer = form.immobilizer;
-        await deviceApi.update(editing._id, update);
+        const res = await deviceApi.update(editing._id, update);
+        // these need details that are only known now (secret key, Traccar registration)
+        if (switched && ['osmand', 'traccar'].includes(form.protocol)) setCreated({ ...res.data, traccarSync: res.traccarSync });
       } else {
         const res = await deviceApi.create({ ...form, vehicle: form.vehicle || null });
         setCreated({ ...res.data, traccarSync: res.traccarSync });
@@ -264,14 +268,21 @@ export default function Devices() {
             </div>
             <div className="form-group">
               <label className="form-label">{tr('Protocol')}</label>
-              <select className="form-control" disabled={Boolean(editing)} value={form.protocol} onChange={(e) => setForm({ ...form, protocol: e.target.value })}>
+              <select className="form-control" value={form.protocol} onChange={(e) => setForm({ ...form, protocol: e.target.value })}>
                 <option value="teltonika">Teltonika (TCP)</option>
                 <option value="gt06">GT06 / Concox (TCP)</option>
                 <option value="osmand">OsmAnd / Traccar Client (HTTP)</option>
                 <option value="traccar">{tr('Via Traccar server (other protocols)')}</option>
-                {/* imported automatically, never chosen by hand */}
-                {form.protocol === 'gpsgate' && <option value="gpsgate">GPSGate (gps2.clix.mn)</option>}
+                {/* only for a device that was imported from there */}
+                {editing?.gpsgate && <option value="gpsgate">GPSGate (gps2.clix.mn)</option>}
               </select>
+              {editing && form.protocol !== editing.protocol && ['teltonika', 'gt06'].includes(form.protocol) && (
+                <div style={{ fontSize: '0.75rem', color: '#fbbf24', marginTop: '0.35rem' }}>
+                  {info?.[form.protocol]?.enabled ? (
+                    <>{tr('Point the tracker to')} <strong>{host}:{info[form.protocol].port}</strong> (TCP). {tr('Until then no new positions arrive.')}</>
+                  ) : tr('Disabled on this server')}
+                </div>
+              )}
             </div>
             <div className="form-group">
               <label className="form-label">{form.protocol === 'osmand' || form.protocol === 'traccar' ? tr('Device ID *') : tr('IMEI (15 digits) *')}</label>

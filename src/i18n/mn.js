@@ -1094,6 +1094,7 @@ export default {
   "Unlimited vehicles": "Машины тоо хязгааргүй",
   "Unlimited vehicles, users and devices, longest GPS history. The price is agreed with the platform administrator.": "Хязгааргүй тээврийн хэрэгсэл, хэрэглэгч, төхөөрөмж, хамгийн урт GPS түүх. Үнийг платформын администратортой тохиролцоно.",
   "Unread ({n})": "Уншаагүй ({n})",
+  "Until then no new positions arrive.": "Тэр хүртэл шинэ байрлал ирэхгүй.",
   "Update": "Шинэчлэх",
   "Update Vehicle": "Тээврийн хэрэгсэл шинэчлэх",
   "Use this URL in the phone app (keep the key secret):": "Утасны аппад энэ хаягийг ашиглана (түлхүүрийг нууцлаарай):",
