@@ -8,6 +8,8 @@ import LanguageSwitch from '../components/LanguageSwitch.jsx';
 import { pinIcon } from '../components/LocationPicker.jsx';
 import { vehicleIcon } from '../components/LiveMap.jsx';
 import { publicApi } from '../services/api.js';
+import ThemeSwitch from '../components/ThemeSwitch.jsx';
+import { tint } from '../utils/theme.js';
 import { useT } from '../i18n/LanguageContext.jsx';
 
 const POLL_MS = 15000;
@@ -63,7 +65,10 @@ export default function TrackingPublic({ token }) {
           )}
           <span>{data?.company.name || 'Хөтөч GPS'}</span>
         </div>
-        <LanguageSwitch />
+        <div style={{ display: 'flex', gap: '0.4rem' }}>
+          <ThemeSwitch />
+          <LanguageSwitch />
+        </div>
       </div>
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '0.75rem', padding: '0.75rem 1rem 1rem', maxWidth: '900px', width: '100%', margin: '0 auto' }}>{children}</div>
     </div>
@@ -83,7 +88,7 @@ export default function TrackingPublic({ token }) {
   const done = data.status === 'Completed';
   const pos = data.position;
   const statusText = done ? tr('Delivered') : running ? tr('On the way') : tr('Not started yet');
-  const statusColor = done ? '#10b981' : running ? '#3b82f6' : '#f59e0b';
+  const statusColor = done ? 'var(--accent-emerald)' : running ? 'var(--text-info)' : 'var(--accent-amber)';
   const etaText = running ? eta(data.etaMinutes, tr) : null;
 
   const fit = [
@@ -101,10 +106,10 @@ export default function TrackingPublic({ token }) {
             <Truck size={18} /> {data.vehicle.plate}
             {data.cargoType && <span style={{ fontWeight: 400, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>· {tr(data.cargoType)}</span>}
           </div>
-          <span style={{ padding: '0.2rem 0.7rem', borderRadius: '999px', fontSize: '0.8rem', fontWeight: 600, background: `${statusColor}22`, color: statusColor }}>{statusText}</span>
+          <span style={{ padding: '0.2rem 0.7rem', borderRadius: '999px', fontSize: '0.8rem', fontWeight: 600, background: tint(statusColor, 13), color: statusColor }}>{statusText}</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginTop: '0.6rem', fontSize: '0.9rem', flexWrap: 'wrap' }}>
-          <MapPin size={14} color="#10b981" /> {data.source} <span style={{ color: 'var(--text-secondary)' }}>→</span> <MapPin size={14} color="#ef4444" /> {data.destination}
+          <MapPin size={14} color="var(--accent-emerald)" /> {data.source} <span style={{ color: 'var(--text-secondary)' }}>→</span> <MapPin size={14} color="var(--text-danger)" /> {data.destination}
         </div>
 
         {running && (
@@ -136,7 +141,7 @@ export default function TrackingPublic({ token }) {
           </div>
         )}
         {running && pos && (
-          <div style={{ marginTop: '0.7rem', fontSize: '0.75rem', color: pos.online ? 'var(--text-secondary)' : '#f59e0b' }}>
+          <div style={{ marginTop: '0.7rem', fontSize: '0.75rem', color: pos.online ? 'var(--text-secondary)' : 'var(--accent-amber)' }}>
             {pos.online ? tr('Last update') : tr('No signal from the vehicle, last known position')}: {ago(pos.timestamp, tr)}
             {offline && ` · ${tr('connection problem, retrying')}`}
           </div>

@@ -397,7 +397,7 @@ export default function Vehicles({ onSelectVehicle }) {
               borderRadius: 'var(--radius-md)',
               backgroundColor: 'rgba(244, 63, 94, 0.15)',
               border: '1px solid rgba(244, 63, 94, 0.3)',
-              color: '#fb7185',
+              color: 'var(--text-danger)',
               fontSize: '0.85rem',
               marginBottom: '1rem'
             }}
@@ -589,7 +589,7 @@ export default function Vehicles({ onSelectVehicle }) {
         maxWidth="440px"
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', textAlign: 'center' }}>
-          <AlertTriangle size={48} color="#fb7185" style={{ margin: '0 auto' }} />
+          <AlertTriangle size={48} color="var(--text-danger)" style={{ margin: '0 auto' }} />
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
             {tr("Are you sure you want to permanently delete this vehicle from the fleet registry? All associated telemetry and historical records will be archived.")}
           </p>

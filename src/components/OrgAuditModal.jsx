@@ -23,7 +23,7 @@ export default function OrgAuditModal({ org, onClose }) {
         <span style={{ color: 'var(--text-secondary)' }}>
           {tr('Changes the platform owner made inside this organization. Looking at data is not recorded.')}
         </span>
-        {error && <div style={{ color: '#fb7185' }}>{error}</div>}
+        {error && <div style={{ color: 'var(--text-danger)' }}>{error}</div>}
         {!error && rows === null && <Loading message={tr('Loading...')} />}
         {rows && rows.length === 0 && <div style={{ color: 'var(--text-muted)' }}>{tr('No changes recorded yet.')}</div>}
         {rows && rows.length > 0 && (

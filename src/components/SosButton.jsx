@@ -87,7 +87,7 @@ export default function SosButton() {
         {sent && !cancelled && (
           <>
             <div style={{ textAlign: 'center', padding: '0.5rem 0 1rem' }}>
-              <CheckCircle2 size={40} color="#10b981" />
+              <CheckCircle2 size={40} color="var(--accent-emerald)" />
               <p style={{ marginTop: '0.6rem', fontWeight: 600 }}>{tr("Your managers were told.")}</p>
               <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
                 {sent.located ? tr("Your location was sent with it.") : tr("Your location was not available, tell them where you are.")}

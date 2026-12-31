@@ -216,28 +216,28 @@ export default function Fuel() {
           value={`${summary.totalConsumed.toLocaleString()} ${tr('L')}`}
           subtext={tr("Recorded across all rigs")}
           icon={FuelIcon}
-          color="#06b6d4"
+          color="var(--accent-cyan)"
         />
         <StatCard
           title={tr("Gross Fuel Cost")}
           value={`₮${summary.totalCost.toLocaleString()}`}
           subtext={tr("Total fueling expenditures")}
           icon={DollarSign}
-          color="#3b82f6"
+          color="var(--text-info)"
         />
         <StatCard
           title={tr("Avg Fuel Price")}
           value={`₮${summary.avgPricePerLiter} / ${tr('L')}`}
           subtext={tr("Blended average rate")}
           icon={TrendingUp}
-          color="#10b981"
+          color="var(--accent-emerald)"
         />
         <StatCard
           title={tr("Dispense Logs")}
           value={summary.recordCount}
           subtext={tr("Verified pump transactions")}
           icon={Receipt}
-          color="#8b5cf6"
+          color="var(--accent-purple)"
         />
       </div>
 
@@ -326,7 +326,7 @@ export default function Fuel() {
         title={tr("Record Commercial Fuel Refill")}
       >
         {actionError && (
-          <div style={{ padding: '0.75rem', backgroundColor: 'rgba(244, 63, 94, 0.15)', color: '#fb7185', marginBottom: '1rem', borderRadius: 'var(--radius-md)' }}>
+          <div style={{ padding: '0.75rem', backgroundColor: 'rgba(244, 63, 94, 0.15)', color: 'var(--text-danger)', marginBottom: '1rem', borderRadius: 'var(--radius-md)' }}>
             {tr(actionError)}
           </div>
         )}

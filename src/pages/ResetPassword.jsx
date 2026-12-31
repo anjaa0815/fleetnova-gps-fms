@@ -40,7 +40,7 @@ export default function ResetPassword({ token, onDone }) {
       <div className="card" style={{ maxWidth: '440px', width: '100%', padding: '2.25rem 2rem' }}>
         {done ? (
           <div style={{ textAlign: 'center' }}>
-            <MailCheck size={48} color="#34d399" style={{ margin: '0 auto 1rem auto' }} />
+            <MailCheck size={48} color="var(--text-success)" style={{ margin: '0 auto 1rem auto' }} />
             <h2 style={{ fontSize: '1.3rem', fontWeight: 800, marginBottom: '0.5rem' }}>{tr('Password changed')}</h2>
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
               {tr('You can sign in with your new password. All other sessions were signed out.')}
@@ -56,7 +56,7 @@ export default function ResetPassword({ token, onDone }) {
               <h2 style={{ fontSize: '1.3rem', fontWeight: 800 }}>{tr('Choose a new password')}</h2>
             </div>
             {error && (
-              <div style={{ padding: '0.75rem 1rem', marginBottom: '1rem', borderRadius: 'var(--radius-md)', backgroundColor: 'rgba(244, 63, 94, 0.15)', border: '1px solid rgba(244, 63, 94, 0.3)', color: '#fb7185', fontSize: '0.85rem' }}>
+              <div style={{ padding: '0.75rem 1rem', marginBottom: '1rem', borderRadius: 'var(--radius-md)', backgroundColor: 'rgba(244, 63, 94, 0.15)', border: '1px solid rgba(244, 63, 94, 0.3)', color: 'var(--text-danger)', fontSize: '0.85rem' }}>
                 {error}
               </div>
             )}

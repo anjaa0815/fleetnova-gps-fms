@@ -41,7 +41,7 @@ export default function TrialBanner({ onNavigate }) {
         padding: '0.65rem 1rem',
         backgroundColor: bad ? 'rgba(244, 63, 94, 0.15)' : 'rgba(245, 158, 11, 0.15)',
         border: `1px solid ${bad ? 'rgba(244, 63, 94, 0.35)' : 'rgba(245, 158, 11, 0.35)'}`,
-        color: bad ? '#fb7185' : '#fbbf24',
+        color: bad ? 'var(--text-danger)' : 'var(--text-warning)',
         fontSize: '0.825rem',
         display: 'flex',
         alignItems: 'center',

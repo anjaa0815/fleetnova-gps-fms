@@ -1,5 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import './utils/theme.js'; // applies the saved colour theme
 import App from './App.jsx';
 import { LanguageProvider } from './i18n/LanguageContext.jsx';
 // Fonts are bundled (not loaded from Google Fonts), so they work offline and in print, and cover all Mongolian letters

@@ -1709,5 +1709,7 @@ export default {
   "Unauthorized": "Нэвтрэх эрхгүй байна",
   "Fuel refill {liters}L ({fuelType}) at {place}": "Шатахуун дүүргэлт {liters} л ({fuelType}), {place}",
   "Fuel refill {liters}L ({fuelType})": "Шатахуун дүүргэлт {liters} л ({fuelType})",
-  "{type}: {description} at {place}": "{type}: {description}, {place}"
+  "{type}: {description} at {place}": "{type}: {description}, {place}",
+  "Switch to the light screen": "Цайвар дэлгэц болгох",
+  "Switch to the dark screen": "Харанхуй дэлгэц болгох"
 };

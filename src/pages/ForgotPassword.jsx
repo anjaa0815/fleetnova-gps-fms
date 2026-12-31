@@ -35,7 +35,7 @@ export default function ForgotPassword({ onSwitchToLogin }) {
         alignItems: 'center',
         justifyContent: 'center',
         padding: '1.5rem',
-        background: 'radial-gradient(circle at 50% 10%, rgba(37, 99, 235, 0.15) 0%, transparent 60%), #0a0d14'
+        background: 'radial-gradient(circle at 50% 10%, rgba(37, 99, 235, 0.15) 0%, transparent 60%), var(--bg-primary)'
       }}
     >
       <div
@@ -74,7 +74,7 @@ export default function ForgotPassword({ onSwitchToLogin }) {
 
           {submitted ? (
             <div style={{ textAlign: 'center', padding: '1rem 0' }}>
-              <CheckCircle2 size={48} color="#10b981" style={{ margin: '0 auto 1rem auto' }} />
+              <CheckCircle2 size={48} color="var(--accent-emerald)" style={{ margin: '0 auto 1rem auto' }} />
               <h3 style={{ fontSize: '1.1rem', marginBottom: '0.5rem' }}>{tr("Reset Link Dispatched")}</h3>
               <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>
                 {tr("If an account exists for {email}, you will receive password reset instructions.", { email })}
@@ -92,7 +92,7 @@ export default function ForgotPassword({ onSwitchToLogin }) {
                     borderRadius: 'var(--radius-md)',
                     backgroundColor: 'rgba(244, 63, 94, 0.15)',
                     border: '1px solid rgba(244, 63, 94, 0.3)',
-                    color: '#fb7185',
+                    color: 'var(--text-danger)',
                     fontSize: '0.85rem',
                     marginBottom: '1.25rem'
                   }}

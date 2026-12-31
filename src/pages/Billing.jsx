@@ -114,7 +114,7 @@ export default function Billing() {
   };
 
   if (loading) return <Loading message={tr('Loading billing...')} />;
-  if (!data) return <div style={box({ backgroundColor: 'rgba(244, 63, 94, 0.15)', color: '#fb7185' })}>{error}</div>;
+  if (!data) return <div style={box({ backgroundColor: 'rgba(244, 63, 94, 0.15)', color: 'var(--text-danger)' })}>{error}</div>;
 
   const { current, plans, mode } = data;
   const plan = plans[0]; // the per-GPS plan is the only one sold online
@@ -127,18 +127,18 @@ export default function Billing() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
       {error && (
-        <div style={box({ backgroundColor: 'rgba(244, 63, 94, 0.15)', border: '1px solid rgba(244, 63, 94, 0.3)', color: '#fb7185', display: 'flex', gap: '0.5rem', alignItems: 'center' })}>
+        <div style={box({ backgroundColor: 'rgba(244, 63, 94, 0.15)', border: '1px solid rgba(244, 63, 94, 0.3)', color: 'var(--text-danger)', display: 'flex', gap: '0.5rem', alignItems: 'center' })}>
           <AlertTriangle size={16} /> {error}
         </div>
       )}
 
       {mode === 'simulated' && (
-        <div style={box({ backgroundColor: 'rgba(245, 158, 11, 0.15)', border: '1px solid rgba(245, 158, 11, 0.35)', color: '#fbbf24' })}>
+        <div style={box({ backgroundColor: 'rgba(245, 158, 11, 0.15)', border: '1px solid rgba(245, 158, 11, 0.35)', color: 'var(--text-warning)' })}>
           {tr('Test mode: QPay is not configured, so no real payment is made. Use the "Mark as paid (test)" button in the payment window.')}
         </div>
       )}
       {mode === 'disabled' && (
-        <div style={box({ backgroundColor: 'rgba(244, 63, 94, 0.15)', border: '1px solid rgba(244, 63, 94, 0.3)', color: '#fb7185' })}>
+        <div style={box({ backgroundColor: 'rgba(244, 63, 94, 0.15)', border: '1px solid rgba(244, 63, 94, 0.3)', color: 'var(--text-danger)' })}>
           {tr('Online payment is not available yet. Please contact the platform administrator to change your plan.')}
         </div>
       )}
@@ -151,7 +151,7 @@ export default function Billing() {
         </div>
         <div>
           <div style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>{tr('Status')}</div>
-          <strong style={{ color: stateBad ? '#fb7185' : current.state === 'expiring' ? '#fbbf24' : 'var(--accent-emerald)' }}>{tr(STATE_TEXT[current.state])}</strong>
+          <strong style={{ color: stateBad ? 'var(--text-danger)' : current.state === 'expiring' ? 'var(--text-warning)' : 'var(--accent-emerald)' }}>{tr(STATE_TEXT[current.state])}</strong>
         </div>
         <div>
           <div style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>{current.plan === 'trial' ? tr('Trial Ends') : tr('Plan active until')}</div>
@@ -191,7 +191,7 @@ export default function Billing() {
               <li>{tr('GPS history kept for {n} days', { n: plan.limits.positionRetentionDays })}</li>
             </ul>
             {data.registeredDevices < 1 ? (
-              <div style={box({ backgroundColor: 'rgba(245, 158, 11, 0.15)', color: '#fbbf24' })}>
+              <div style={box({ backgroundColor: 'rgba(245, 158, 11, 0.15)', color: 'var(--text-warning)' })}>
                 {tr('Register at least one GPS device (GPS Devices page) before paying.')}
               </div>
             ) : (
@@ -221,7 +221,7 @@ export default function Billing() {
           </div>
 
           <div style={{ padding: '1.25rem', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-            <strong style={{ fontSize: '1.1rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}><Crown size={16} color="#fbbf24" /> Enterprise</strong>
+            <strong style={{ fontSize: '1.1rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}><Crown size={16} color="var(--text-warning)" /> Enterprise</strong>
             <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
               {tr('Unlimited vehicles, users and devices, longest GPS history. The price is agreed with the platform administrator.')}
             </div>
@@ -282,7 +282,7 @@ export default function Billing() {
               </>
             ) : invoice.status !== 'pending' ? (
               <>
-                <XCircle size={48} color="#fb7185" />
+                <XCircle size={48} color="var(--text-danger)" />
                 <div>{tr(invoice.status === 'expired' ? 'This payment request has expired.' : 'This payment request was cancelled.')}</div>
                 <button className="btn btn-primary" onClick={closeWindow}>{tr('Close')}</button>
               </>

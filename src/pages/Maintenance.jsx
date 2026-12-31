@@ -201,7 +201,7 @@ export default function Maintenance() {
           <div style={{ fontSize: '0.8rem' }}>
             <div>{tr("Service:")} {new Date(m.serviceDate).toLocaleDateString()}</div>
             {nextDate && (
-              <div style={{ fontSize: '0.75rem', color: isOverdue ? '#fb7185' : 'var(--text-muted)', fontWeight: isOverdue ? 700 : 400 }}>
+              <div style={{ fontSize: '0.75rem', color: isOverdue ? 'var(--text-danger)' : 'var(--text-muted)', fontWeight: isOverdue ? 700 : 400 }}>
                 {tr("Next:")} {nextDate.toLocaleDateString()} {isOverdue && tr("(OVERDUE)")}
               </div>
             )}
@@ -262,28 +262,28 @@ export default function Maintenance() {
           value={`₮${summary.totalCost.toLocaleString()}`}
           subtext={tr("Parts and labor expenditure")}
           icon={DollarSign}
-          color="#f59e0b"
+          color="var(--accent-amber)"
         />
         <StatCard
           title={tr("Active Workshop Jobs")}
           value={summary.activeRepairs}
           subtext={tr("In progress or scheduled")}
           icon={Wrench}
-          color="#3b82f6"
+          color="var(--text-info)"
         />
         <StatCard
           title={tr("Completed Services")}
           value={summary.completedServices}
           subtext={tr("Certified safe rigs")}
           icon={CheckCircle2}
-          color="#10b981"
+          color="var(--accent-emerald)"
         />
         <StatCard
           title={tr("Overdue / Due Soon")}
           value={`${summary.overdueCount + summary.dueSoonCount}`}
           subtext={tr('{a} overdue | {b} due soon', { a: summary.overdueCount, b: summary.dueSoonCount })}
           icon={AlertTriangle}
-          color={summary.overdueCount > 0 ? '#fb7185' : '#fbbf24'}
+          color={summary.overdueCount > 0 ? 'var(--text-danger)' : 'var(--text-warning)'}
         />
       </div>
 
@@ -373,7 +373,7 @@ export default function Maintenance() {
         title={editingRecord ? tr('Update Service Job: {id}', { id: editingRecord.maintenanceId }) : tr('Schedule Vehicle Maintenance')}
       >
         {actionError && (
-          <div style={{ padding: '0.75rem', backgroundColor: 'rgba(244, 63, 94, 0.15)', color: '#fb7185', marginBottom: '1rem', borderRadius: 'var(--radius-md)' }}>
+          <div style={{ padding: '0.75rem', backgroundColor: 'rgba(244, 63, 94, 0.15)', color: 'var(--text-danger)', marginBottom: '1rem', borderRadius: 'var(--radius-md)' }}>
             {tr(actionError)}
           </div>
         )}

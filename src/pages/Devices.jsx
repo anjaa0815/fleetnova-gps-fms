@@ -143,7 +143,7 @@ export default function Devices() {
         </button>
       </div>
 
-      {error && <div style={box({ backgroundColor: 'rgba(244, 63, 94, 0.15)', color: '#fb7185' })}>{error}</div>}
+      {error && <div style={box({ backgroundColor: 'rgba(244, 63, 94, 0.15)', color: 'var(--text-danger)' })}>{error}</div>}
 
       {/* Where to point the trackers */}
       {info && (
@@ -260,7 +260,7 @@ export default function Devices() {
       {/* Create / edit */}
       <Modal isOpen={isFormOpen} onClose={() => setIsFormOpen(false)} title={editing ? tr('Edit Device') : tr('Add Device')}>
         <form onSubmit={handleSubmit}>
-          {formError && <div style={box({ marginBottom: '1rem', backgroundColor: 'rgba(244, 63, 94, 0.15)', color: '#fb7185' })}>{formError}</div>}
+          {formError && <div style={box({ marginBottom: '1rem', backgroundColor: 'rgba(244, 63, 94, 0.15)', color: 'var(--text-danger)' })}>{formError}</div>}
           <div className="grid-cols-2" style={{ gap: '1rem' }}>
             <div className="form-group">
               <label className="form-label">{tr('Device Name *')}</label>
@@ -277,7 +277,7 @@ export default function Devices() {
                 {editing?.gpsgate && <option value="gpsgate">GPSGate (gps2.clix.mn)</option>}
               </select>
               {editing && form.protocol !== editing.protocol && ['teltonika', 'gt06'].includes(form.protocol) && (
-                <div style={{ fontSize: '0.75rem', color: '#fbbf24', marginTop: '0.35rem' }}>
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-warning)', marginTop: '0.35rem' }}>
                   {info?.[form.protocol]?.enabled ? (
                     <>{tr('Point the tracker to')} <strong>{host}:{info[form.protocol].port}</strong> (TCP). {tr('Until then no new positions arrive.')}</>
                   ) : tr('Disabled on this server')}
@@ -343,7 +343,7 @@ export default function Devices() {
               <>
                 <p>{tr('Point the tracker to your Traccar server (its protocol port). Traccar forwards the positions here.')}</p>
                 {created.traccarSync === 'failed' && (
-                  <p style={{ color: '#fbbf24' }}>{tr('The device could not be added to the Traccar server automatically; add it there with the same unique ID.')}</p>
+                  <p style={{ color: 'var(--text-warning)' }}>{tr('The device could not be added to the Traccar server automatically; add it there with the same unique ID.')}</p>
                 )}
               </>
             ) : (

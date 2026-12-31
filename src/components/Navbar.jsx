@@ -3,6 +3,7 @@ import { Menu, Sparkles, User, LogOut } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import NotificationBell from './NotificationBell.jsx';
 import LanguageSwitch from './LanguageSwitch.jsx';
+import ThemeSwitch from './ThemeSwitch.jsx';
 import { useT } from '../i18n/LanguageContext.jsx';
 
 export default function Navbar({ currentTitle, onToggleMobile, onNavigate, onOpenFleetAI }) {
@@ -56,6 +57,7 @@ export default function Navbar({ currentTitle, onToggleMobile, onNavigate, onOpe
         </button>
         )}
 
+        <ThemeSwitch />
         <LanguageSwitch />
 
         {/* Notifications Component */}

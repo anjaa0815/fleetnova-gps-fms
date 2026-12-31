@@ -5,9 +5,10 @@ import { summarizeWeighings, formatKg } from '../utils/weighing.js';
 import Modal from './Modal.jsx';
 import { tripApi } from '../services/api.js';
 import { useT } from '../i18n/LanguageContext.jsx';
+import { tint } from '../utils/theme.js';
 import { describeApiError } from '../utils/apiError.js';
 
-const STATUS_COLOR = { Scheduled: '#f59e0b', 'In Progress': '#3b82f6', Completed: '#10b981', Cancelled: '#64748b' };
+const STATUS_COLOR = { Scheduled: 'var(--accent-amber)', 'In Progress': 'var(--text-info)', Completed: 'var(--accent-emerald)', Cancelled: 'var(--text-muted)' };
 
 // Opens the phone's maps app with directions to the destination (the picked map point, else the place name)
 export function navigationUrl(trip) {
@@ -28,7 +29,7 @@ export default function DriverTripCard({ trip, canStart = true, onChanged, compa
   const [tripExpense, setTripExpense] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const color = STATUS_COLOR[trip.status] || '#64748b';
+  const color = STATUS_COLOR[trip.status] || 'var(--text-muted)';
 
   const run = async (fn) => {
     setBusy(true); setError('');
@@ -41,15 +42,15 @@ export default function DriverTripCard({ trip, canStart = true, onChanged, compa
     <div className="card driver-trip-card" style={{ borderColor: trip.status === 'In Progress' ? 'rgba(59,130,246,0.5)' : undefined }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
         <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)' }}>{trip.tripId}</span>
-        <span style={{ fontSize: '0.72rem', fontWeight: 700, color, border: `1px solid ${color}55`, background: `${color}18`, borderRadius: 999, padding: '0.1rem 0.6rem' }}>
+        <span style={{ fontSize: '0.72rem', fontWeight: 700, color, border: `1px solid ${tint(color, 33)}`, background: tint(color, 9), borderRadius: 999, padding: '0.1rem 0.6rem' }}>
           {tr(trip.status)}
         </span>
       </div>
 
       <div className="driver-route">
-        <div><MapPin size={16} color="#10b981" /> <strong>{trip.source}</strong></div>
+        <div><MapPin size={16} color="var(--accent-emerald)" /> <strong>{trip.source}</strong></div>
         <div className="driver-route-line" />
-        <div><MapPin size={16} color="#f43f5e" /> <strong>{trip.destination}</strong></div>
+        <div><MapPin size={16} color="var(--accent-rose)" /> <strong>{trip.destination}</strong></div>
       </div>
 
       <div className="driver-trip-meta">

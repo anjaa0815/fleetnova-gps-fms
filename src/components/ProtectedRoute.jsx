@@ -40,7 +40,7 @@ export default function ProtectedRoute({ allowedRoles = [], children }) {
             height: '64px',
             borderRadius: '9999px',
             backgroundColor: 'rgba(244, 63, 94, 0.15)',
-            color: '#fb7185',
+            color: 'var(--text-danger)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center'

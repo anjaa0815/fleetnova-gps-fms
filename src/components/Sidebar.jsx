@@ -171,7 +171,7 @@ export default function Sidebar({ currentTab, onSelectTab, isMobileOpen, onClose
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: '#fb7185',
+                color: 'var(--text-danger)',
                 cursor: 'pointer',
                 padding: '0.35rem',
                 borderRadius: 'var(--radius-sm)'

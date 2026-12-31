@@ -40,7 +40,7 @@ export default function FuelLevelChart({ fuel }) {
           // a refuelling is marked where it ends (the full level), a drain where it starts (the level before)
           const cx = x(new Date(e.type === 'refuel' ? e.endT || e.t : e.t).getTime());
           const cy = y(e.type === 'refuel' ? e.to : e.from);
-          const color = e.type === 'refuel' ? '#10b981' : '#f43f5e';
+          const color = e.type === 'refuel' ? 'var(--accent-emerald)' : 'var(--accent-rose)';
           return (
             <g key={`${e.type}-${e.t}`}>
               <title>{`${e.type === 'refuel' ? tr('Refuelling') : tr('Fuel drain')} ${e.liters} ${unit} · ${new Date(e.t).toLocaleString()}`}</title>
@@ -50,8 +50,8 @@ export default function FuelLevelChart({ fuel }) {
         })}
       </svg>
       <div style={{ display: 'flex', gap: '1rem', fontSize: '0.75rem', color: 'var(--text-secondary)', flexWrap: 'wrap' }}>
-        <span><span style={{ color: '#10b981' }}>●</span> {tr('Refuelling')}</span>
-        <span><span style={{ color: '#f43f5e' }}>●</span> {tr('Fuel drain')}</span>
+        <span><span style={{ color: 'var(--accent-emerald)' }}>●</span> {tr('Refuelling')}</span>
+        <span><span style={{ color: 'var(--accent-rose)' }}>●</span> {tr('Fuel drain')}</span>
         <span>{tr('Events are changes of at least {liters} {unit} while the vehicle stands.', { liters: fuel.thresholdL, unit })}</span>
       </div>
     </div>

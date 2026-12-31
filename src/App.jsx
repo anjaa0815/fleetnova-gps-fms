@@ -37,6 +37,7 @@ import Billing from './pages/Billing.jsx';
 import TrackingPublic from './pages/TrackingPublic.jsx';
 import { useT } from './i18n/LanguageContext.jsx';
 import LanguageSwitch from './components/LanguageSwitch.jsx';
+import ThemeSwitch from './components/ThemeSwitch.jsx';
 
 function MainApp() {
   const { tr } = useT();
@@ -76,7 +77,7 @@ function MainApp() {
 
   if (loading) {
     return (
-      <div style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#0a0d14' }}>
+      <div style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--bg-primary)' }}>
         <Loading message={tr("Initializing Hutuch GPS Telematics Engine...")} />
       </div>
     );
@@ -102,7 +103,8 @@ function MainApp() {
     }
     return (
       <>
-        <div style={{ position: 'fixed', top: '1rem', right: '1rem', zIndex: 50 }}>
+        <div style={{ position: 'fixed', top: '1rem', right: '1rem', zIndex: 50, display: 'flex', gap: '0.4rem' }}>
+          <ThemeSwitch />
           <LanguageSwitch />
         </div>
         {authScreen}

@@ -87,7 +87,7 @@ export default function DeviceCommandsModal({ device, onClose }) {
     <Modal isOpen onClose={onClose} title={`${tr('Device commands')}: ${device.name}`} maxWidth="640px">
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', fontSize: '0.85rem' }}>
         {error && (
-          <div style={{ padding: '0.65rem 0.9rem', borderRadius: 'var(--radius-md)', backgroundColor: 'rgba(244, 63, 94, 0.15)', color: '#fb7185', display: 'flex', gap: 6, alignItems: 'center' }}>
+          <div style={{ padding: '0.65rem 0.9rem', borderRadius: 'var(--radius-md)', backgroundColor: 'rgba(244, 63, 94, 0.15)', color: 'var(--text-danger)', display: 'flex', gap: 6, alignItems: 'center' }}>
             <AlertTriangle size={15} /> {error}
           </div>
         )}
@@ -100,7 +100,7 @@ export default function DeviceCommandsModal({ device, onClose }) {
 
         {engine ? (
           <div style={{ padding: '1rem', borderRadius: 'var(--radius-md)', border: '1px solid rgba(244, 63, 94, 0.4)', backgroundColor: 'rgba(244, 63, 94, 0.08)', display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
-            <strong style={{ color: '#fb7185' }}>
+            <strong style={{ color: 'var(--text-danger)' }}>
               {engine === 'engine_stop' ? tr('Stop the engine of {plate}?', { plate }) : tr('Restore the engine of {plate}?', { plate })}
             </strong>
             {engine === 'engine_stop' && (
@@ -135,7 +135,7 @@ export default function DeviceCommandsModal({ device, onClose }) {
           </div>
         )}
         {canEngine && moving && (
-          <div style={{ color: '#fbbf24', fontSize: '0.75rem' }}>{tr('The vehicle is moving: stopping the engine is not possible now.')}</div>
+          <div style={{ color: 'var(--text-warning)', fontSize: '0.75rem' }}>{tr('The vehicle is moving: stopping the engine is not possible now.')}</div>
         )}
 
         <div>
@@ -149,7 +149,7 @@ export default function DeviceCommandsModal({ device, onClose }) {
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div><strong>{tr(TYPE_LABEL[c.type])}</strong> <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>{c.createdByName} · {new Date(c.createdAt).toLocaleString()}</span></div>
                     {(c.response || c.error) && (
-                      <div style={{ fontSize: '0.75rem', color: c.error ? '#fb7185' : 'var(--text-secondary)', wordBreak: 'break-word' }}>{c.error ? tr(c.error) : c.response}</div>
+                      <div style={{ fontSize: '0.75rem', color: c.error ? 'var(--text-danger)' : 'var(--text-secondary)', wordBreak: 'break-word' }}>{c.error ? tr(c.error) : c.response}</div>
                     )}
                   </div>
                   <span className={`badge badge-${STATUS_BADGE[c.status]}`}>{tr(STATUS_TEXT[c.status])}</span>

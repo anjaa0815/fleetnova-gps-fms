@@ -82,7 +82,7 @@ export default function Login({ onSwitchToRegister, onSwitchToForgot }) {
         alignItems: 'center',
         justifyContent: 'center',
         padding: '1.5rem',
-        background: 'radial-gradient(circle at 50% 10%, rgba(37, 99, 235, 0.15) 0%, transparent 60%), #0a0d14'
+        background: 'radial-gradient(circle at 50% 10%, rgba(37, 99, 235, 0.15) 0%, transparent 60%), var(--bg-primary)'
       }}
     >
       <div
@@ -102,7 +102,7 @@ export default function Login({ onSwitchToRegister, onSwitchToForgot }) {
             padding: '2.25rem 2rem 1.5rem 2rem',
             textAlign: 'center',
             borderBottom: '1px solid var(--border-subtle)',
-            backgroundColor: 'rgba(15, 21, 35, 0.6)'
+            backgroundColor: 'var(--bg-secondary)'
           }}
         >
           <HutuchLogo width={orgBrand ? 200 : 320} style={{ margin: '0 auto 1.25rem auto' }} />
@@ -144,7 +144,7 @@ export default function Login({ onSwitchToRegister, onSwitchToForgot }) {
                 borderRadius: 'var(--radius-md)',
                 backgroundColor: 'rgba(244, 63, 94, 0.15)',
                 border: '1px solid rgba(244, 63, 94, 0.3)',
-                color: '#fb7185',
+                color: 'var(--text-danger)',
                 fontSize: '0.85rem',
                 marginBottom: '1.25rem',
                 textAlign: 'center'

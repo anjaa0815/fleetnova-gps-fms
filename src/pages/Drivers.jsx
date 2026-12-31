@@ -334,7 +334,7 @@ export default function Drivers({ onSelectDriver }) {
               borderRadius: 'var(--radius-md)',
               backgroundColor: 'rgba(244, 63, 94, 0.15)',
               border: '1px solid rgba(244, 63, 94, 0.3)',
-              color: '#fb7185',
+              color: 'var(--text-danger)',
               fontSize: '0.85rem',
               marginBottom: '1rem'
             }}
@@ -497,7 +497,7 @@ export default function Drivers({ onSelectDriver }) {
         maxWidth="440px"
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', textAlign: 'center' }}>
-          <AlertTriangle size={48} color="#fb7185" style={{ margin: '0 auto' }} />
+          <AlertTriangle size={48} color="var(--text-danger)" style={{ margin: '0 auto' }} />
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
             {tr("Are you sure you want to delete this driver from the fleet directory? This will remove all vehicle allocations.")}
           </p>
