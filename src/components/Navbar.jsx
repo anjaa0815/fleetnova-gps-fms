@@ -1,5 +1,5 @@
 import React from 'react';
-import { Menu, Sparkles, User, LogOut } from 'lucide-react';
+import { Menu, MonitorPlay, Sparkles, User, LogOut } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import NotificationBell from './NotificationBell.jsx';
 import LanguageSwitch from './LanguageSwitch.jsx';
@@ -42,6 +42,13 @@ export default function Navbar({ currentTitle, onToggleMobile, onNavigate, onOpe
       </div>
 
       <div className="navbar-right">
+        {/* The fleet screen: full-window map with the vehicle list */}
+        {!isPlatform && !isDriver && (
+          <button className="btn btn-primary btn-sm" onClick={() => onNavigate('monitor')}>
+            <MonitorPlay size={14} /> {tr("Fleet monitor")}
+          </button>
+        )}
+
         {/* Quick FleetAI Launcher in Navbar (organization users only) */}
         {!isPlatform && !isDriver && (
         <button

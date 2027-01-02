@@ -1711,5 +1711,13 @@ export default {
   "Fuel refill {liters}L ({fuelType})": "Шатахуун дүүргэлт {liters} л ({fuelType})",
   "{type}: {description} at {place}": "{type}: {description}, {place}",
   "Switch to the light screen": "Цайвар дэлгэц болгох",
-  "Switch to the dark screen": "Харанхуй дэлгэц болгох"
+  "Switch to the dark screen": "Харанхуй дэлгэц болгох",
+  "Fleet monitor": "Fleet хяналт",
+  "ERP system": "ERP систем",
+  "Vehicle details": "Машины дэлгэрэнгүй",
+  "Show all on the map": "Бүгдийг харуулах",
+  "Hide numbers": "Дугаар нуух",
+  "Show numbers": "Дугаар харуулах",
+  "No GPS devices yet. Add them in the ERP system, under GPS Devices.": "GPS төхөөрөмж алга. ERP системийн «GPS төхөөрөмж» цэсээр нэмнэ үү.",
+  "No vehicle matches": "Тохирох машин алга"
 };
