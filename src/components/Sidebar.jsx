@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   LayoutDashboard,
+  MonitorPlay,
   Building2,
   ShieldCheck,
   Radio,
@@ -38,6 +39,7 @@ export default function Sidebar({ currentTab, onSelectTab, isMobileOpen, onClose
     { id: 'platform-invoices', label: tr("Invoices"), icon: CreditCard, roles: ['super_admin'] },
     { id: 'platform-admins', label: tr("Platform Admins"), icon: ShieldCheck, roles: ['super_admin'] },
     { id: 'dashboard', label: role === 'driver' ? tr("My day") : tr("Dashboard"), icon: LayoutDashboard, roles: ['admin', 'fleet_manager', 'driver'] },
+    { id: 'monitor', label: tr("Fleet monitor"), icon: MonitorPlay, roles: ['admin', 'fleet_manager'] },
     { id: 'vehicles', label: tr("Vehicles"), icon: Truck, roles: ['admin', 'fleet_manager'] },
     { id: 'drivers', label: tr("Drivers"), icon: Users, roles: ['admin', 'fleet_manager'] },
     { id: 'devices', label: tr("GPS Devices"), icon: Radio, roles: ['admin', 'fleet_manager'] },

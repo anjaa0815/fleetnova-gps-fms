@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { MapContainer, Marker, Popup, Circle, Polygon } from 'react-leaflet';
+import { MapContainer, Marker, Popup, Tooltip, Circle, Polygon } from 'react-leaflet';
 import { Maximize2, Minimize2 } from 'lucide-react';
 import BaseLayers, { ResizeOn } from './BaseLayers.jsx';
 import 'leaflet/dist/leaflet.css';
@@ -21,7 +21,8 @@ export const vehicleStatus = (online, speed) => {
   return Number(speed) > MOVING_KMH ? 'moving' : 'stopped';
 };
 
-const STATUS_COLOR = { moving: '#10b981', stopped: '#f59e0b', offline: '#64748b' };
+export const STATUS_COLOR = { moving: '#10b981', stopped: '#f59e0b', offline: '#64748b' };
+export const STATUS_TEXT = { moving: 'Moving', stopped: 'Stopped', offline: 'GPS offline' };
 
 // Marker by status: moving = green arrow rotated by heading, stopped = amber "P" (no direction),
 // offline = dimmed grey with a "no signal" mark.
@@ -42,7 +43,7 @@ export const vehicleIcon = (heading, online, speed) => {
   });
 };
 
-const agoText = (iso, tr) => {
+export const agoText = (iso, tr) => {
   if (!iso) return '';
   const min = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
   if (min < 60) return tr('{n} min ago', { n: min });
@@ -50,6 +51,64 @@ const agoText = (iso, tr) => {
   if (h < 48) return tr('{n} h ago', { n: h });
   return tr('{n} days ago', { n: Math.floor(h / 24) });
 };
+
+// What a tracker is called on the map and in lists: the plate of its vehicle, else the tracker's name
+export const vehicleLabel = (p) => p.vehicle?.registrationNumber || p.name;
+
+// The plate shown next to the marker all the time
+export const PlateLabel = ({ p }) => (
+  <Tooltip permanent direction="right" offset={[14, 0]} className={`plate-label plate-${vehicleStatus(p.online, p.speed ?? 0)}`}>
+    {vehicleLabel(p)}
+  </Tooltip>
+);
+
+// The window over a marker: speed, ignition, sensors, status
+export function VehiclePopup({ p, onShowRoute, onOpenVehicle }) {
+  const { tr } = useT();
+  const st = vehicleStatus(p.online, p.speed ?? 0);
+  return (
+    <div className="text-slate-900 text-xs">
+      <p className="font-bold text-sm mb-1">{vehicleLabel(p)}</p>
+      {p.vehicle && <p><b>{tr('Model:')}</b> {[p.vehicle.brand, p.vehicle.model].filter(Boolean).join(' ')}</p>}
+      <p><b>{tr('Speed:')}</b> {p.speed ?? 0} {tr('km/h')}</p>
+      {p.ignition !== null && p.ignition !== undefined && (
+        <p><b>{tr('Ignition:')}</b> {p.ignition ? tr('On') : tr('Off')}</p>
+      )}
+      {(p.sensors || []).filter((x) => x.value !== null).map((x) => (
+        <p key={x.ioId}><b>{x.name}:</b> {x.value} {x.unit}</p>
+      ))}
+      <p><b>{tr('Last update:')}</b> {p.timestamp ? new Date(p.timestamp).toLocaleString() : '—'}</p>
+      <p><b>{tr('Status:')}</b>{' '}
+        <span style={{ color: STATUS_COLOR[st], fontWeight: 700 }}>
+          {tr(STATUS_TEXT[st])}{st === 'offline' && p.lastSeenAt ? ` · ${tr('last seen')} ${agoText(p.lastSeenAt, tr)}` : ''}
+        </span>
+      </p>
+      {(onShowRoute || onOpenVehicle) && (
+        <p style={{ marginTop: '0.4rem', display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+          {onShowRoute && (
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => onShowRoute({ _id: p.deviceId, name: vehicleLabel(p) })}>
+              {tr('Show travelled route')}
+            </button>
+          )}
+          {onOpenVehicle && p.vehicle?._id && (
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => onOpenVehicle(p.vehicle._id)}>
+              {tr('Vehicle details')}
+            </button>
+          )}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export const GeofenceShapes = ({ geofences }) =>
+  geofences.map((g) =>
+    g.shape === 'circle' && g.center ? (
+      <Circle key={g._id} center={[g.center.lat, g.center.lng]} radius={g.radiusM} pathOptions={{ color: g.color, fillOpacity: 0.12, weight: 2 }} />
+    ) : g.polygon ? (
+      <Polygon key={g._id} positions={g.polygon} pathOptions={{ color: g.color, fillOpacity: 0.12, weight: 2 }} />
+    ) : null
+  );
 
 const demoIcon = new L.DivIcon({
   className: 'custom-vehicle-marker',
@@ -172,48 +231,14 @@ export default function LiveMap({ vehicles = [], onShowRoute }) {
           <ResizeOn dep={full} />
           <FitBounds points={fitPoints} fitKey={fitKey} />
 
-          {geofences.map((g) =>
-            g.shape === 'circle' && g.center ? (
-              <Circle key={g._id} center={[g.center.lat, g.center.lng]} radius={g.radiusM} pathOptions={{ color: g.color, fillOpacity: 0.12, weight: 2 }} />
-            ) : g.polygon ? (
-              <Polygon key={g._id} positions={g.polygon} pathOptions={{ color: g.color, fillOpacity: 0.12, weight: 2 }} />
-            ) : null
-          )}
+          <GeofenceShapes geofences={geofences} />
 
           {hasLive &&
             live.map((p) => (
               <Marker key={p.deviceId} position={[p.lat, p.lng]} icon={vehicleIcon(p.heading, p.online, p.speed ?? 0)}>
+                <PlateLabel p={p} />
                 <Popup>
-                  <div className="text-slate-900 text-xs">
-                    <p className="font-bold text-sm mb-1">{p.vehicle?.registrationNumber || p.name}</p>
-                    {p.vehicle && <p><b>{tr('Model:')}</b> {[p.vehicle.brand, p.vehicle.model].filter(Boolean).join(' ')}</p>}
-                    <p><b>{tr('Speed:')}</b> {p.speed ?? 0} {tr('km/h')}</p>
-                    {p.ignition !== null && p.ignition !== undefined && (
-                      <p><b>{tr('Ignition:')}</b> {p.ignition ? tr('On') : tr('Off')}</p>
-                    )}
-                    {(p.sensors || []).filter((x) => x.value !== null).map((x) => (
-                      <p key={x.ioId}><b>{x.name}:</b> {x.value} {x.unit}</p>
-                    ))}
-                    <p><b>{tr('Last update:')}</b> {p.timestamp ? new Date(p.timestamp).toLocaleString() : '—'}</p>
-                    {onShowRoute && (
-                      <p style={{ marginTop: '0.4rem' }}>
-                        <button
-                          type="button"
-                          className="btn btn-primary btn-sm"
-                          onClick={() => onShowRoute({ _id: p.deviceId, name: p.vehicle?.registrationNumber || p.name })}
-                        >
-                          {tr('Show travelled route')}
-                        </button>
-                      </p>
-                    )}
-                    <p><b>{tr('Status:')}</b>{' '}
-                      {(() => {
-                        const st = vehicleStatus(p.online, p.speed ?? 0);
-                        const label = st === 'moving' ? tr('Moving') : st === 'stopped' ? tr('Stopped') : tr('GPS offline');
-                        return <span style={{ color: STATUS_COLOR[st], fontWeight: 700 }}>{label}{st === 'offline' && p.lastSeenAt ? ` · ${tr('last seen')} ${agoText(p.lastSeenAt, tr)}` : ''}</span>;
-                      })()}
-                    </p>
-                  </div>
+                  <VehiclePopup p={p} onShowRoute={onShowRoute} />
                 </Popup>
               </Marker>
             ))}

@@ -34,10 +34,20 @@ import ResetPassword from './pages/ResetPassword.jsx';
 import Geofences from './pages/Geofences.jsx';
 import GpsReports from './pages/GpsReports.jsx';
 import Billing from './pages/Billing.jsx';
+import FleetMonitor from './pages/FleetMonitor.jsx';
 import TrackingPublic from './pages/TrackingPublic.jsx';
 import { useT } from './i18n/LanguageContext.jsx';
 import LanguageSwitch from './components/LanguageSwitch.jsx';
 import ThemeSwitch from './components/ThemeSwitch.jsx';
+
+// The fleet screen stays open after a page refresh (a monitor on the dispatcher's wall)
+const MONITOR_KEY = 'hutuch.monitor';
+const readMonitor = () => {
+  try { return localStorage.getItem(MONITOR_KEY) === 'on'; } catch { return false; }
+};
+const saveMonitor = (on) => {
+  try { if (on) localStorage.setItem(MONITOR_KEY, 'on'); else localStorage.removeItem(MONITOR_KEY); } catch { /* not remembered */ }
+};
 
 function MainApp() {
   const { tr } = useT();
@@ -58,19 +68,21 @@ function MainApp() {
   const [authView, setAuthView] = useState('login'); // 'login' | 'register' | 'forgot'
 
   // Dashboard tab state
-  const [currentTab, setCurrentTab] = useState('dashboard');
+  const [currentTab, setCurrentTab] = useState(() => (readMonitor() ? 'monitor' : 'dashboard')); // 'monitor' = the fleet screen, outside the ERP layout
+  const beforeMonitor = useRef('dashboard'); // the ERP page to return to
   const [selectedVehicleId, setSelectedVehicleId] = useState(null);
   const [selectedDriverId, setSelectedDriverId] = useState(null);
 
   // Platform owners have no fleet data: land them on the organizations page
   useEffect(() => {
-    if (role === 'super_admin') setCurrentTab((tab) => (tab === 'dashboard' ? 'organizations' : tab));
+    if (role === 'super_admin') setCurrentTab((tab) => (tab === 'dashboard' || tab === 'monitor' ? 'organizations' : tab));
+    if (role === 'driver') setCurrentTab((tab) => (tab === 'monitor' ? 'dashboard' : tab));
   }, [role]);
 
   // The platform owner entering an organization lands on its dashboard; leaving returns to the organizations
   const wasActing = useRef(false);
   useEffect(() => {
-    if (acting && !wasActing.current) setCurrentTab('dashboard');
+    if (acting && !wasActing.current) setCurrentTab((tab) => (tab === 'monitor' ? tab : 'dashboard'));
     if (!acting && wasActing.current && role === 'super_admin') setCurrentTab('organizations');
     wasActing.current = acting;
   }, [acting, role]);
@@ -139,9 +151,23 @@ function MainApp() {
   };
 
   const navigateTo = (tab) => {
+    if (tab === 'monitor' && currentTab !== 'monitor') beforeMonitor.current = currentTab;
+    saveMonitor(tab === 'monitor');
     setCurrentTab(tab);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  if (currentTab === 'monitor' && (role === 'admin' || role === 'fleet_manager')) {
+    return (
+      <FleetMonitor
+        onExit={() => navigateTo(beforeMonitor.current)}
+        onOpenVehicle={(id) => {
+          setSelectedVehicleId(id);
+          navigateTo('vehicle-details');
+        }}
+      />
+    );
+  }
 
   return (
     <DashboardLayout
